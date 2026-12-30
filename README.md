@@ -29,7 +29,8 @@ JavaScript checks use the Chrome or Edge already on your computer. No API key is
    WebSite, BreadcrumbList, Article, LocalBusiness and FAQPage (JSON-LD, Microdata and RDFa).
 5. **Finds conflicts**: two blocks for one product with different prices, stock or ratings.
 6. **Checks the truth**: schema against the visible price, currency, stock and rating. Reads
-   Korean forms such as `39,000원`, `12만 9,000원` and `품절`.
+   Korean forms such as `39,000원`, `￦39,000`, `12만 9,000원` and `품절`.
+   If no visible price can be read, the report says so.
 7. **Compares before and after JavaScript** (optional).
 8. **Compares the Organization** name, logo, url and `sameAs` across pages.
 9. **Suggests one fixed Product block**, then checks the page again with it. If the page does not

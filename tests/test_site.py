@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from schemadoc.audit import analyse_html, check_site
+from schemadoc.audit import analyse_html, check_page, check_site
 from schemadoc.demo import PRODUCTS, SCORED, demo_shop, expected_codes, product
 from schemadoc.fetch import Fetcher, FetchError, read_sitemap
 from schemadoc.grouping import url_patterns
@@ -137,10 +137,10 @@ def test_stops_when_the_site_asks_for_fewer_requests():
 
     fetcher = Fetcher(delay=0, client=httpx.Client(transport=httpx.MockTransport(answer)))
     fetcher._slow_down = lambda r, slow=fetcher._slow_down: (slow(r), setattr(fetcher, "delay", 0))
-    result = check_site("http://a.b", fetcher)
+    with pytest.raises(FetchError, match="fewer requests"):
+        check_site("http://a.b", fetcher)
     assert len([c for c in calls if c not in ("/robots.txt", "/sitemap.xml",
                                               "/sitemap_index.xml")]) <= 5
-    assert any("429" in n for n in result.notes)
 
 
 def test_article_that_sells_something_is_an_article():
@@ -148,3 +148,37 @@ def test_article_that_sells_something_is_an_article():
     assert analyse_html(body, "https://a.b/blogs/news/shoe").page_type == "article"
     assert analyse_html(body, "https://a.b/products/shoe").page_type == "product"
     assert analyse_html("<h1>Men</h1>", "https://a.b/collections/men").page_type == "category"
+
+
+def _site(answer):
+    return Fetcher(delay=0, client=httpx.Client(
+        transport=httpx.MockTransport(answer), follow_redirects=True))
+
+
+def test_wrong_address_gives_a_clear_error():
+    def answer(request):
+        raise httpx.ConnectError("[Errno 11001] getaddrinfo failed")
+
+    with pytest.raises(FetchError, match="not found. Check the spelling"):
+        check_site("https://no-such-site.test", _site(answer))
+
+
+def test_other_addresses_in_the_sitemap_are_mentioned():
+    def answer(request):
+        if request.url.path == "/sitemap.xml":
+            return httpx.Response(200, text='<urlset xmlns="http://x"><url><loc>https://a.b/</loc>'
+                                  "</url><url><loc>https://geo.a.b/x</loc></url></urlset>")
+        return httpx.Response(200, html="<h1>Hi</h1>")
+
+    notes = check_site("https://a.b", _site(answer)).notes
+    assert any("1 page(s) on geo.a.b" in n for n in notes)
+
+
+def test_redirect_and_missing_schema_are_mentioned():
+    def answer(request):
+        if request.url.path == "/old":
+            return httpx.Response(301, headers={"location": "/new"})
+        return httpx.Response(404 if "robots" in request.url.path else 200, html="<h1>Hi</h1>")
+
+    codes = {i.code for i in check_page("https://a.b/old", _site(answer)).issues}
+    assert {"fetch.redirect", "missing.any"} <= codes

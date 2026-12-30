@@ -102,3 +102,22 @@ def test_korean_product_page():
     same = page(schema, body="<p>12만 9,000원</p><button>장바구니</button>")
     assert codes(same, "error") == set()
     assert "truth.price" in codes(page(schema, body="<p>99,000원</p><button>장바구니</button>"))
+
+
+def _shop(price_html):
+    return analyse_html(
+        '<script type="application/ld+json">{"@type":"Product","name":"Desk","offers":{"@type":'
+        '"Offer","price":"89900","priceCurrency":"KRW"}}</script><h1>Desk</h1>'
+        f"{price_html}<button>장바구니</button>", "https://a.b/p/desk")
+
+
+def test_member_price_first_is_a_note_not_an_error():
+    page = _shop("<b>￦80,000</b><div>정가: ￦89,900</div>")
+    assert {"truth.price_order"} <= {i.code for i in page.issues}
+    assert not page.count("error")
+
+
+def test_unread_price_is_admitted():
+    page = _shop("")
+    assert "truth.price_not_read" in {i.code for i in page.issues}
+    assert next(r for r in page.facts if r.fact == "price").sources == 1

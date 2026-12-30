@@ -6,7 +6,7 @@ import gzip
 import io
 import re
 import time
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
@@ -78,7 +78,7 @@ class Fetcher:
                 self._slow_down(response)
                 return response, bytes(body)
         except httpx.HTTPError as exc:
-            raise FetchError(f"Could not open the page: {exc}") from exc
+            raise FetchError(_plain(exc)) from exc
         finally:
             self._last[host] = time.monotonic()
 
@@ -146,6 +146,7 @@ class Fetcher:
         queue = deque(named or [root + "/sitemap.xml", root + "/sitemap_index.xml"])
         seen: set[str] = set()
         urls: dict[str, None] = {}
+        elsewhere: Counter[str] = Counter()
         stop = time.monotonic() + SITEMAP_SECONDS
         while (queue and len(seen) < MAX_SITEMAPS and len(urls) < MAX_URLS
                and time.monotonic() < stop):
@@ -166,8 +167,13 @@ class Fetcher:
             for u in pages:
                 if same_site(u, site) and not SKIP_EXT.search(urlsplit(u).path):
                     urls[u] = None
+                elif not same_site(u, site):
+                    elsewhere[urlsplit(u).netloc] += 1
         if queue:
             notes.append(f"Stopped after {len(seen)} sitemap files, so page counts are too low.")
+        for host, count in elsewhere.most_common(3):
+            notes.append(f"The sitemap also lists {count:,} page(s) on {host}. Check that address "
+                         "separately.")
         if urls:
             urls = {root + "/": None, **urls}
             return list(urls)[:MAX_URLS], f"sitemap ({len(seen)} file(s) read)", notes
@@ -195,6 +201,18 @@ class Fetcher:
                     known[target] = None
                     queue.append(target)
         return list(known)
+
+
+def _plain(exc: httpx.HTTPError) -> str:
+    """Say what went wrong in words a person can act on."""
+    text = str(exc).lower()
+    if "getaddrinfo" in text or "name or service" in text or "name resolution" in text:
+        return "This website address was not found. Check the spelling."
+    if "certificate" in text:
+        return "The website's security certificate is not valid, so it was not opened."
+    if isinstance(exc, httpx.TimeoutException):
+        return "The website took too long to answer."
+    return f"Could not open the page: {exc or type(exc).__name__}"
 
 
 def same_site(url: str, site: str) -> bool:

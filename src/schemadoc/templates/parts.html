@@ -18,7 +18,7 @@
 {% for row in page.facts %}
 <tr{% if not row.agree %} class="bad"{% endif %}><td>{{ row.fact.replace('_',' ') }}</td>
 {% for c in cols %}<td>{% if row.cells.get(c) %}{{ row.cells[c]|join(' / ') }}{% else %}<span class="soft">not given</span>{% endif %}</td>{% endfor %}
-<td>{% if row.cells.values()|select|list|length < 2 %}<span class="tag info">One source</span>{% elif row.agree %}<span class="tag good">Same</span>{% else %}<span class="tag error">Differs</span>{% endif %}</td></tr>
+<td>{% if row.agree and row.sources < 2 %}<span class="tag info">One source</span>{% elif row.agree %}<span class="tag good">Same</span>{% else %}<span class="tag error">Differs</span>{% endif %}</td></tr>
 {% endfor %}</table></div>
 {% endif %}
 <h3>Findings</h3>

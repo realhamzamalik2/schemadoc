@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Schema map: http://127.0.0.1:40039</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b57'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<title>Schema map: http://127.0.0.1:46865</title>
 <style>
 :root{--ink:#14231f;--soft:#5a6b66;--line:#d5dedb;--bg:#f4f7f6;--card:#fff;--brand:#0b6b57;--err:#b3261e;--errbg:#fdeceb;--warn:#8a5300;--warnbg:#fff3dc;--ok:#11663f;--okbg:#e5f5ec;--info:#36506b;--infobg:#e9f0f7}
 @media(prefers-color-scheme:dark){:root{--ink:#e6efec;--soft:#9db0aa;--line:#2d3b37;--bg:#0f1715;--card:#17211e;--brand:#5cc9ae;--err:#ff9d96;--errbg:#3b1b19;--warn:#f4c06a;--warnbg:#35290f;--ok:#7fd8a8;--okbg:#12301f;--info:#a9c4e2;--infobg:#1b2938}}
@@ -18,15 +19,20 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer}s
 ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:5px 0}button{font:inherit;font-weight:600;background:var(--brand);color:var(--card);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}button.quiet{background:none;color:var(--brand);border:1px solid var(--line)}
 input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px solid var(--soft);border-radius:6px;background:var(--card);color:var(--ink)}
 .bad td,.bad th{background:var(--errbg)}.bad td:first-child{color:var(--err);font-weight:700}ul.tree{margin:4px 0;padding-left:20px}
+.tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--soft);color:var(--soft);background:none;padding:0;font-size:12px;line-height:1;font-weight:600;cursor:help;vertical-align:middle}
+#bubble{position:fixed;z-index:9;max-width:290px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:9px 12px;border-radius:6px;pointer-events:none}#bubble[hidden]{display:none}
+dialog{max-width:680px;width:calc(100% - 32px);max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:22px 26px}dialog::backdrop{background:rgb(0 0 0/.45)}dialog li{margin:6px 0}
+nav.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}nav.bar2 b{font-size:17px}nav.bar2 a{color:inherit;text-decoration:none}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}a.btn{border:1px solid var(--line);border-radius:6px;padding:7px 13px;font-weight:600;text-decoration:none}a.btn:focus-visible{outline:3px solid var(--brand)}
 </style></head><body><main>
-<div class="top"><b>Schema Doctor</b></div><h1>Schema map of http://127.0.0.1:40039</h1>
-<p>Checked <b>56</b> of <b>316</b> pages in 24.9 seconds, 40 of them with JavaScript too. Page list from: sitemap (1 file(s) read).</p>
+<nav class="bar2"><b>SchemaDoc</b><button class="quiet" data-how>How it works</button></nav>
+<h1>Schema map of http://127.0.0.1:46865</h1>
+<p>Checked <b>56</b> of <b>316</b> pages in 6.3 seconds, 10 of them with JavaScript too. Page list from: sitemap (1 file(s) read).</p>
 <div class="wrap"><table>
-<tr><th>Page type</th><th>Pages</th><th>Checked</th><th style="min-width:270px">Schema found on checked pages</th><th style="min-width:300px">Problems</th></tr>
+<tr><th>Page type <button type="button" class="tip" data-tip="Decided from the page itself: buy button, price, dates, questions. PDP is a product page, PLP is a list of products." aria-label="Help: Decided from the page itself: buy button, price, dates, questions. PDP is a product page, PLP is a list of products.">?</button></th><th>Pages</th><th>Checked <button type="button" class="tip" data-tip="How many pages of this group were really opened." aria-label="Help: How many pages of this group were really opened.">?</button></th><th style="min-width:270px">Schema found on checked pages <button type="button" class="tip" data-tip="The share of opened pages that have this schema. At least: what we can expect for the whole group, with 95% confidence." aria-label="Help: The share of opened pages that have this schema. At least: what we can expect for the whole group, with 95% confidence.">?</button></th><th style="min-width:300px">Problems <button type="button" class="tip" data-tip="The number is how many opened pages have the problem. Red is an error, amber is a warning." aria-label="Help: The number is how many opened pages have the problem. Red is an error, amber is a warning.">?</button></th></tr>
 <tr><td><b>Product (PDP)</b><br><code class="soft">/view.php?no=*</code></td>
 <td class="num">229 to 292<br><span class="soft">estimate</span></td><td class="num">36</td>
 <td><div class="cov"><span>BreadcrumbList</span><span class="num">100% <span class="soft">at least 92%</span></span><div class="bar"><i style="width:100%"></i></div></div><div class="cov"><span>Product</span><span class="num">97% <span class="soft">at least 87%</span></span><div class="bar"><i style="width:97%"></i></div></div></td>
-<td><ul class="plain"><li><span class="tag error">6</span> The schema price is not the price visitors see</li><li><span class="tag error">3</span> Two blocks give the same product different prices</li><li><span class="tag error">3</span> The schema currency is not the one visitors see</li><li><span class="tag error">2</span> The schema stock status does not match the page</li><li><span class="tag error">2</span> JavaScript changes the schema price</li><li><span class="tag error">1</span> A block cannot be read, so everything in it is lost</li><li><span class="tag error">1</span> Two blocks give the same product different ratings</li><li><span class="tag error">1</span> Two blocks give the same product different review counts</li><li><span class="tag warning">1</span> Product schema appears only after JavaScript runs. Readers that do not run JavaScript will not see it.</li><li><span class="tag warning">1</span> No Product schema on this product page</li><li><span class="tag warning">1</span> The schema rating is not visible on the page</li></ul>
+<td><ul class="plain"><li><span class="tag error">6</span> The schema price is not the price visitors see</li><li><span class="tag error">3</span> Two blocks give the same product different prices</li><li><span class="tag error">3</span> The schema currency is not the one visitors see</li><li><span class="tag error">2</span> The schema stock status does not match the page</li><li><span class="tag error">1</span> A block cannot be read, so everything in it is lost</li><li><span class="tag error">1</span> Two blocks give the same product different ratings</li><li><span class="tag error">1</span> Two blocks give the same product different review counts</li><li><span class="tag warning">1</span> Product schema appears only after JavaScript runs. Readers that do not run JavaScript will not see it.</li><li><span class="tag warning">1</span> No Product schema on this product page</li><li><span class="tag warning">1</span> The schema rating is not visible on the page</li></ul>
 <details><summary class="soft">7 suggestion(s)</summary><ul><li>Product is missing recommended property: image (4)</li><li>Product is missing recommended property: description (4)</li><li>Product is missing recommended property: brand (4)</li><li>Product is missing recommended property: sku or mpn or gtin (4)</li><li>The same product is described more than once, with matching values (4)</li><li>Offer is missing recommended property: availability (3)</li><li>Product is missing recommended property: offers (1)</li></ul></details></td></tr>
 <tr><td><b>Category (PLP)</b><br><code class="soft">/category/*</code></td>
 <td class="num">12</td><td class="num">12</td>
@@ -40,7 +46,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </td></tr>
 <tr><td><b>Home</b><br><code class="soft">/</code></td>
 <td class="num">1</td><td class="num">1</td>
-<td><div class="cov"><span>WebSite</span><span class="num">100%</span><div class="bar"><i style="width:100%"></i></div></div><div class="cov"><span>Organization</span><span class="num">100%</span><div class="bar"><i style="width:100%"></i></div></div></td>
+<td><div class="cov"><span>Organization</span><span class="num">100%</span><div class="bar"><i style="width:100%"></i></div></div><div class="cov"><span>WebSite</span><span class="num">100%</span><div class="bar"><i style="width:100%"></i></div></div></td>
 <td><ul class="plain"><li><span class="tag good">ok</span> No errors or warnings</li></ul>
 </td></tr>
 <tr><td><b>FAQ / help</b><br><code class="soft">/help/...</code></td>
@@ -51,9 +57,9 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </table></div>
 <p class="soft">"At least" is the share we can expect across the whole group with 95% confidence, based on the pages checked. Numbers in coloured labels are pages with that problem.</p>
 <h2>Does every page describe the same organization?</h2>
-<div class="box"><p><span class="tag warning">warning</span> Organization logo is not the same across the site: 4 of 5 pages differ from the home page</p><p>Reference: <code>http://127.0.0.1:40039/logo.png</code></p><p>Different: <code>http://127.0.0.1:40039/old-logo.png</code> <span class="soft">for example http://127.0.0.1:40039/view.php?no=1035</span></p><p><span class="tag warning">warning</span> Organization sameAs is not the same across the site: 4 of 5 pages differ from the home page</p><p>Reference: <code>[&#39;https://social.example/nordhem&#39;, &#39;https://www.example.com/nordhem&#39;]</code></p><p>Different: <code>[&#39;https://www.example.com/nordhem-old&#39;]</code> <span class="soft">for example http://127.0.0.1:40039/view.php?no=1035</span></p></div>
+<div class="box"><p><span class="tag warning">warning</span> Organization logo is not the same across the site: 4 of 5 pages differ from the home page</p><p>Reference: <code>http://127.0.0.1:46865/logo.png</code></p><p>Different: <code>http://127.0.0.1:46865/old-logo.png</code> <span class="soft">for example http://127.0.0.1:46865/view.php?no=1035</span></p><p><span class="tag warning">warning</span> Organization sameAs is not the same across the site: 4 of 5 pages differ from the home page</p><p>Reference: <code>https://social.example/nordhem, https://www.example.com/nordhem</code></p><p>Different: <code>https://www.example.com/nordhem-old</code> <span class="soft">for example http://127.0.0.1:46865/view.php?no=1035</span></p></div>
 <h2>Example pages for each problem</h2>
-<div class="box"><details open><summary><b>Linen Floor Lamp 33</b> <span class="tag error">2 error(s)</span> <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:40039/view.php?no=33</code></summary><h3>Which value does each reader get?</h3>
+<div class="box"><details open><summary><b>Linen Floor Lamp 33</b> <span class="tag error">2 error(s)</span> <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:46865/view.php?no=33</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
 <div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Microdata</th><th>Result</th></tr>
 <tr><td>name</td>
@@ -82,7 +88,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><span class="tag info">info</span> Product is missing recommended property: sku or mpn or gtin <span class="soft">microdata block 1: Product</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 <li><span class="tag info">info</span> Product is missing recommended property: offers <span class="soft">microdata block 1: Product</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 2 to 0 when this block replaces the old ones.</p>
 <ul><li>Merged 2 Product blocks into one</li><li>Kept rating 4.6, the one shown on the page</li></ul>
 <button data-copy="fix1">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl1">Copy as page template</button>
@@ -91,7 +97,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Linen Floor Lamp 33&#34;,
   &#34;sku&#34;: &#34;NH-33&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/33.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/33.jpg&#34;,
   &#34;description&#34;: &#34;Linen Floor Lamp 33 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -140,7 +146,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -154,7 +160,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Linen Floor Lamp 33</code></li>
 <li><b>sku</b> <code>NH-33</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/33.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/33.jpg</code></li>
 <li><b>description</b> <code>Linen Floor Lamp 33 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -191,23 +197,23 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Linen Floor Lamp 25</b> <span class="tag error">2 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=25</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Linen Floor Lamp 25</b> <span class="tag error">2 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=25</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
+<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
-<td>Linen Floor Lamp 25</td><td>Linen Floor Lamp 25</td><td>Linen Floor Lamp 25</td><td>Linen Floor Lamp 25</td><td><span class="tag good">Same</span></td></tr>
+<td>Linen Floor Lamp 25</td><td>Linen Floor Lamp 25</td><td><span class="tag good">Same</span></td></tr>
 <tr class="bad"><td>price</td>
-<td>255</td><td>295 / 255</td><td>255</td><td>295 / 255</td><td><span class="tag error">Differs</span></td></tr>
+<td>255</td><td>295 / 255</td><td><span class="tag error">Differs</span></td></tr>
 <tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
+<td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>availability</td>
-<td>InStock</td><td>InStock</td><td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
+<td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
+<td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>45</td><td><span class="soft">not given</span></td><td>45</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>45</td><td><span class="tag info">One source</span></td></tr>
 <tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag info">One source</span></td></tr>
 </table></div>
 <h3>Findings</h3>
 <ul class="plain">
@@ -219,7 +225,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><span class="tag info">info</span> Product is missing recommended property: sku or mpn or gtin <span class="soft">json-ld block 2: Product</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 <li><span class="tag info">info</span> Offer is missing recommended property: availability <span class="soft">json-ld block 2: Product.offers</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 2 to 0 when this block replaces the old ones.</p>
 <ul><li>Merged 2 Product blocks into one</li><li>Price set to $255.00, the only current price visitors see</li></ul>
 <button data-copy="fix2">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl2">Copy as page template</button>
@@ -228,7 +234,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Linen Floor Lamp 25&#34;,
   &#34;sku&#34;: &#34;NH-25&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/25.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/25.jpg&#34;,
   &#34;description&#34;: &#34;Linen Floor Lamp 25 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -277,7 +283,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -303,7 +309,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Linen Floor Lamp 25</code></li>
 <li><b>sku</b> <code>NH-25</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/25.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/25.jpg</code></li>
 <li><b>description</b> <code>Linen Floor Lamp 25 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -328,23 +334,23 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Linen Floor Lamp 49</b> <span class="tag error">2 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=49</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Linen Floor Lamp 49</b> <span class="tag error">2 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=49</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
+<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
-<td>Linen Floor Lamp 49</td><td>Linen Floor Lamp 49</td><td>Linen Floor Lamp 49</td><td>Linen Floor Lamp 49</td><td><span class="tag good">Same</span></td></tr>
+<td>Linen Floor Lamp 49</td><td>Linen Floor Lamp 49</td><td><span class="tag good">Same</span></td></tr>
 <tr class="bad"><td>price</td>
-<td>423</td><td>463 / 423</td><td>423</td><td>463 / 423</td><td><span class="tag error">Differs</span></td></tr>
+<td>423</td><td>463 / 423</td><td><span class="tag error">Differs</span></td></tr>
 <tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
+<td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>availability</td>
-<td>InStock</td><td>InStock</td><td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
+<td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
+<td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>69</td><td><span class="soft">not given</span></td><td>69</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>69</td><td><span class="tag info">One source</span></td></tr>
 <tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag info">One source</span></td></tr>
 </table></div>
 <h3>Findings</h3>
 <ul class="plain">
@@ -356,7 +362,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><span class="tag info">info</span> Product is missing recommended property: sku or mpn or gtin <span class="soft">json-ld block 2: Product</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 <li><span class="tag info">info</span> Offer is missing recommended property: availability <span class="soft">json-ld block 2: Product.offers</span> <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">Rule</a></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 2 to 0 when this block replaces the old ones.</p>
 <ul><li>Merged 2 Product blocks into one</li><li>Price set to $423.00, the only current price visitors see</li></ul>
 <button data-copy="fix3">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl3">Copy as page template</button>
@@ -365,7 +371,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Linen Floor Lamp 49&#34;,
   &#34;sku&#34;: &#34;NH-49&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/49.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/49.jpg&#34;,
   &#34;description&#34;: &#34;Linen Floor Lamp 49 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -414,7 +420,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -440,7 +446,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Linen Floor Lamp 49</code></li>
 <li><b>sku</b> <code>NH-49</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/49.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/49.jpg</code></li>
 <li><b>description</b> <code>Linen Floor Lamp 49 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -465,7 +471,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Ceramic Stool 61</b> <span class="tag error">1 error(s)</span> <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:40039/view.php?no=61</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Ceramic Stool 61</b> <span class="tag error">1 error(s)</span> <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:46865/view.php?no=61</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
 <div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
@@ -491,7 +497,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -501,30 +507,30 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 <h3>json-ld block 2 <span class="tag error">cannot be read</span></h3>
-<p>Expecting property name enclosed in double quotes (line 1, column 456 of the block)</p></details>
-</details><details><summary><b>Ceramic Stool 45</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=45</code></summary><h3>Which value does each reader get?</h3>
+<p>Illegal trailing comma before end of object (line 1, column 455 of the block)</p></details>
+</details><details><summary><b>Ceramic Stool 45</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=45</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
+<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
-<td>Ceramic Stool 45</td><td>Ceramic Stool 45</td><td>Ceramic Stool 45</td><td>Ceramic Stool 45</td><td><span class="tag good">Same</span></td></tr>
+<td>Ceramic Stool 45</td><td>Ceramic Stool 45</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>price</td>
-<td>395</td><td>395</td><td>395</td><td>395</td><td><span class="tag good">Same</span></td></tr>
+<td>395</td><td>395</td><td><span class="tag good">Same</span></td></tr>
 <tr class="bad"><td>currency</td>
-<td>USD</td><td>KRW</td><td>USD</td><td>KRW</td><td><span class="tag error">Differs</span></td></tr>
+<td>USD</td><td>KRW</td><td><span class="tag error">Differs</span></td></tr>
 <tr><td>availability</td>
-<td>InStock</td><td>InStock</td><td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
+<td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
+<td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>65</td><td><span class="soft">not given</span></td><td>65</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>65</td><td><span class="tag info">One source</span></td></tr>
 <tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag info">One source</span></td></tr>
 </table></div>
 <h3>Findings</h3>
 <ul class="plain">
 <li><span class="tag error">error</span> Schema currency is KRW, but the page shows $395.00 <span class="soft">json-ld block 2</span></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 1 to 0 when this block replaces the old ones.</p>
 <ul></ul>
 <button data-copy="fix5">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl5">Copy as page template</button>
@@ -533,7 +539,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Ceramic Stool 45&#34;,
   &#34;sku&#34;: &#34;NH-45&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/45.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/45.jpg&#34;,
   &#34;description&#34;: &#34;Ceramic Stool 45 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -582,7 +588,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -596,7 +602,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Ceramic Stool 45</code></li>
 <li><b>sku</b> <code>NH-45</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/45.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/45.jpg</code></li>
 <li><b>description</b> <code>Ceramic Stool 45 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -621,29 +627,29 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Steel Coat Rack 223</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=223</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Steel Coat Rack 223</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=223</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
+<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
-<td>Steel Coat Rack 223</td><td>Steel Coat Rack 223</td><td>Steel Coat Rack 223</td><td>Steel Coat Rack 223</td><td><span class="tag good">Same</span></td></tr>
+<td>Steel Coat Rack 223</td><td>Steel Coat Rack 223</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>price</td>
-<td>441</td><td>441</td><td>441</td><td>441</td><td><span class="tag good">Same</span></td></tr>
+<td>441</td><td>441</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
+<td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
 <tr class="bad"><td>availability</td>
-<td>OutOfStock</td><td>InStock</td><td>OutOfStock</td><td>InStock</td><td><span class="tag error">Differs</span></td></tr>
+<td>OutOfStock</td><td>InStock</td><td><span class="tag error">Differs</span></td></tr>
 <tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
+<td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>243</td><td><span class="soft">not given</span></td><td>243</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>243</td><td><span class="tag info">One source</span></td></tr>
 <tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag info">One source</span></td></tr>
 </table></div>
 <h3>Findings</h3>
 <ul class="plain">
 <li><span class="tag error">error</span> Schema says InStock, but the page reads as OutOfStock <span class="soft">json-ld block 2</span></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 1 to 0 when this block replaces the old ones.</p>
 <ul><li>Availability set to OutOfStock, as the page reads</li></ul>
 <button data-copy="fix6">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl6">Copy as page template</button>
@@ -652,7 +658,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Steel Coat Rack 223&#34;,
   &#34;sku&#34;: &#34;NH-223&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/223.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/223.jpg&#34;,
   &#34;description&#34;: &#34;Steel Coat Rack 223 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -701,7 +707,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -715,7 +721,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Steel Coat Rack 223</code></li>
 <li><b>sku</b> <code>NH-223</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/223.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/223.jpg</code></li>
 <li><b>description</b> <code>Steel Coat Rack 223 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -740,178 +746,38 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Steel Coat Rack 215</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=215</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Steel Coat Rack 31</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=31</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
+<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
-<td>Steel Coat Rack 215</td><td>Steel Coat Rack 215</td><td>Steel Coat Rack 215</td><td>Steel Coat Rack 215</td><td><span class="tag good">Same</span></td></tr>
-<tr class="bad"><td>price</td>
-<td>385</td><td>385</td><td>365</td><td>365</td><td><span class="tag error">Differs</span></td></tr>
-<tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>availability</td>
-<td>InStock</td><td>InStock</td><td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>235</td><td><span class="soft">not given</span></td><td>235</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
-</table></div>
-<h3>Findings</h3>
-<ul class="plain">
-<li><span class="tag error">error</span> JavaScript changes the schema price from 385 to 365</li>
-</ul>
-<details><summary>All schema on this page (2 blocks)</summary>
-<h3>json-ld block 1 </h3>
-<ul class="tree">
-<li><b>@type</b> <code>BreadcrumbList</code></li>
-<li><b>itemListElement</b>
-<ul class="tree">
-<li><b>@type</b> <code>ListItem</code></li>
-<li><b>position</b> <code>1</code></li>
-<li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
-</ul>
-<ul class="tree">
-<li><b>@type</b> <code>ListItem</code></li>
-<li><b>position</b> <code>2</code></li>
-<li><b>name</b> <code>Steel Coat Rack 215</code></li>
-</ul>
-</li>
-</ul>
-<h3>json-ld block 2 </h3>
-<ul class="tree">
-<li><b>@type</b> <code>Product</code></li>
-<li><b>name</b> <code>Steel Coat Rack 215</code></li>
-<li><b>sku</b> <code>NH-215</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/215.jpg</code></li>
-<li><b>description</b> <code>Steel Coat Rack 215 made for small rooms.</code></li>
-<li><b>brand</b><ul class="tree">
-<li><b>@type</b> <code>Brand</code></li>
-<li><b>name</b> <code>Nordhem</code></li>
-</ul>
-
-</li>
-<li><b>offers</b><ul class="tree">
-<li><b>@type</b> <code>Offer</code></li>
-<li><b>price</b> <code>365</code></li>
-<li><b>priceCurrency</b> <code>USD</code></li>
-<li><b>availability</b> <code>https://schema.org/InStock</code></li>
-</ul>
-
-</li>
-<li><b>aggregateRating</b><ul class="tree">
-<li><b>@type</b> <code>AggregateRating</code></li>
-<li><b>ratingValue</b> <code>4.6</code></li>
-<li><b>reviewCount</b> <code>235</code></li>
-</ul>
-
-</li>
-</ul>
-</details>
-</details><details><summary><b>Steel Coat Rack 47</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=47</code></summary><h3>Which value does each reader get?</h3>
-<p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
-<tr><td>name</td>
-<td>Steel Coat Rack 47</td><td>Steel Coat Rack 47</td><td>Steel Coat Rack 47</td><td>Steel Coat Rack 47</td><td><span class="tag good">Same</span></td></tr>
-<tr class="bad"><td>price</td>
-<td>409</td><td>409</td><td>389</td><td>389</td><td><span class="tag error">Differs</span></td></tr>
-<tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>availability</td>
-<td>InStock</td><td>InStock</td><td>InStock</td><td>InStock</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>67</td><td><span class="soft">not given</span></td><td>67</td><td><span class="tag good">Same</span></td></tr>
-<tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
-</table></div>
-<h3>Findings</h3>
-<ul class="plain">
-<li><span class="tag error">error</span> JavaScript changes the schema price from 409 to 389</li>
-</ul>
-<details><summary>All schema on this page (2 blocks)</summary>
-<h3>json-ld block 1 </h3>
-<ul class="tree">
-<li><b>@type</b> <code>BreadcrumbList</code></li>
-<li><b>itemListElement</b>
-<ul class="tree">
-<li><b>@type</b> <code>ListItem</code></li>
-<li><b>position</b> <code>1</code></li>
-<li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
-</ul>
-<ul class="tree">
-<li><b>@type</b> <code>ListItem</code></li>
-<li><b>position</b> <code>2</code></li>
-<li><b>name</b> <code>Steel Coat Rack 47</code></li>
-</ul>
-</li>
-</ul>
-<h3>json-ld block 2 </h3>
-<ul class="tree">
-<li><b>@type</b> <code>Product</code></li>
-<li><b>name</b> <code>Steel Coat Rack 47</code></li>
-<li><b>sku</b> <code>NH-47</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/47.jpg</code></li>
-<li><b>description</b> <code>Steel Coat Rack 47 made for small rooms.</code></li>
-<li><b>brand</b><ul class="tree">
-<li><b>@type</b> <code>Brand</code></li>
-<li><b>name</b> <code>Nordhem</code></li>
-</ul>
-
-</li>
-<li><b>offers</b><ul class="tree">
-<li><b>@type</b> <code>Offer</code></li>
-<li><b>price</b> <code>389</code></li>
-<li><b>priceCurrency</b> <code>USD</code></li>
-<li><b>availability</b> <code>https://schema.org/InStock</code></li>
-</ul>
-
-</li>
-<li><b>aggregateRating</b><ul class="tree">
-<li><b>@type</b> <code>AggregateRating</code></li>
-<li><b>ratingValue</b> <code>4.6</code></li>
-<li><b>reviewCount</b> <code>67</code></li>
-</ul>
-
-</li>
-</ul>
-</details>
-</details><details><summary><b>Steel Coat Rack 31</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=31</code></summary><h3>Which value does each reader get?</h3>
-<p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
-<div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
-<tr><td>name</td>
-<td>Steel Coat Rack 31</td><td>Steel Coat Rack 31</td><td>Steel Coat Rack 31</td><td>Steel Coat Rack 31</td><td><span class="tag good">Same</span></td></tr>
+<td>Steel Coat Rack 31</td><td>Steel Coat Rack 31</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>price</td>
-<td>297</td><td>297</td><td>297</td><td>297</td><td><span class="tag good">Same</span></td></tr>
+<td>297</td><td>297</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>currency</td>
-<td>USD</td><td>USD</td><td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
+<td>USD</td><td>USD</td><td><span class="tag good">Same</span></td></tr>
 <tr class="bad"><td>availability</td>
-<td>OutOfStock</td><td>InStock</td><td>OutOfStock</td><td>InStock</td><td><span class="tag error">Differs</span></td></tr>
+<td>OutOfStock</td><td>InStock</td><td><span class="tag error">Differs</span></td></tr>
 <tr><td>rating</td>
-<td>4.6</td><td>4.6</td><td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
+<td>4.6</td><td>4.6</td><td><span class="tag good">Same</span></td></tr>
 <tr><td>review count</td>
-<td><span class="soft">not given</span></td><td>51</td><td><span class="soft">not given</span></td><td>51</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>51</td><td><span class="tag info">One source</span></td></tr>
 <tr><td>brand</td>
-<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag good">Same</span></td></tr>
+<td><span class="soft">not given</span></td><td>Nordhem</td><td><span class="tag info">One source</span></td></tr>
 </table></div>
 <h3>Findings</h3>
 <ul class="plain">
 <li><span class="tag error">error</span> Schema says InStock, but the page reads as OutOfStock <span class="soft">json-ld block 2</span></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 1 to 0 when this block replaces the old ones.</p>
 <ul><li>Availability set to OutOfStock, as the page reads</li></ul>
-<button data-copy="fix9">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl9">Copy as page template</button>
-<pre id="fix9">{
+<button data-copy="fix7">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl7">Copy as page template</button>
+<pre id="fix7">{
   &#34;@context&#34;: &#34;https://schema.org&#34;,
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Steel Coat Rack 31&#34;,
   &#34;sku&#34;: &#34;NH-31&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/31.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/31.jpg&#34;,
   &#34;description&#34;: &#34;Steel Coat Rack 31 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -928,7 +794,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
     &#34;ratingValue&#34;: &#34;4.6&#34;,
     &#34;reviewCount&#34;: &#34;51&#34;
   }
-}</pre><pre id="tpl9" hidden>{
+}</pre><pre id="tpl7" hidden>{
   &#34;@context&#34;: &#34;https://schema.org&#34;,
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;{{product.name}}&#34;,
@@ -960,7 +826,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -974,7 +840,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Steel Coat Rack 31</code></li>
 <li><b>sku</b> <code>NH-31</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/31.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/31.jpg</code></li>
 <li><b>description</b> <code>Steel Coat Rack 31 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -999,7 +865,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Ceramic Stool 69</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:40039/view.php?no=69</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Ceramic Stool 69</b> <span class="tag error">1 error(s)</span> <br><code class="soft">http://127.0.0.1:46865/view.php?no=69</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
 <div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Result</th></tr>
 <tr><td>name</td>
@@ -1021,16 +887,16 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <ul class="plain">
 <li><span class="tag error">error</span> Schema currency is KRW, but the page shows $163.00 <span class="soft">json-ld block 2</span></li>
 </ul>
-<h3>Suggested fix</h3>
+<h3>Suggested fix <button type="button" class="tip" data-tip="One block to replace the existing product schema. The tool checks the page again with it." aria-label="Help: One block to replace the existing product schema. The tool checks the page again with it.">?</button></h3>
 <p><span class="tag good">Checked</span> Errors on this page go from 1 to 0 when this block replaces the old ones.</p>
 <ul></ul>
-<button data-copy="fix10">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl10">Copy as page template</button>
-<pre id="fix10">{
+<button data-copy="fix8">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl8">Copy as page template</button>
+<pre id="fix8">{
   &#34;@context&#34;: &#34;https://schema.org&#34;,
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;Ceramic Stool 69&#34;,
   &#34;sku&#34;: &#34;NH-69&#34;,
-  &#34;image&#34;: &#34;http://127.0.0.1:40039/img/69.jpg&#34;,
+  &#34;image&#34;: &#34;http://127.0.0.1:46865/img/69.jpg&#34;,
   &#34;description&#34;: &#34;Ceramic Stool 69 made for small rooms.&#34;,
   &#34;brand&#34;: {
     &#34;@type&#34;: &#34;Brand&#34;,
@@ -1047,7 +913,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
     &#34;ratingValue&#34;: &#34;4.6&#34;,
     &#34;reviewCount&#34;: &#34;89&#34;
   }
-}</pre><pre id="tpl10" hidden>{
+}</pre><pre id="tpl8" hidden>{
   &#34;@context&#34;: &#34;https://schema.org&#34;,
   &#34;@type&#34;: &#34;Product&#34;,
   &#34;name&#34;: &#34;{{product.name}}&#34;,
@@ -1079,7 +945,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -1093,7 +959,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Ceramic Stool 69</code></li>
 <li><b>sku</b> <code>NH-69</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/69.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/69.jpg</code></li>
 <li><b>description</b> <code>Ceramic Stool 69 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -1118,7 +984,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </li>
 </ul>
 </details>
-</details><details><summary><b>Birch Bed Frame 166</b>  <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:40039/view.php?no=166</code></summary><h3>Which value does each reader get?</h3>
+</details><details><summary><b>Birch Bed Frame 166</b>  <span class="tag warning">1 warning(s)</span><br><code class="soft">http://127.0.0.1:46865/view.php?no=166</code></summary><h3>Which value does each reader get? <button type="button" class="tip" data-tip="Every row should show one value. A red row means two places on the page disagree." aria-label="Help: Every row should show one value. A red row means two places on the page disagree.">?</button></h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
 <div class="wrap"><table><tr><th>Fact</th><th>Visible text</th><th>JSON-LD</th><th>Visible text after JS</th><th>JSON-LD after JS</th><th>Result</th></tr>
 <tr><td>name</td>
@@ -1149,7 +1015,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>ListItem</code></li>
 <li><b>position</b> <code>1</code></li>
 <li><b>name</b> <code>Home</code></li>
-<li><b>item</b> <code>http://127.0.0.1:40039/</code></li>
+<li><b>item</b> <code>http://127.0.0.1:46865/</code></li>
 </ul>
 <ul class="tree">
 <li><b>@type</b> <code>ListItem</code></li>
@@ -1163,7 +1029,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 <li><b>@type</b> <code>Product</code></li>
 <li><b>name</b> <code>Birch Bed Frame 166</code></li>
 <li><b>sku</b> <code>NH-166</code></li>
-<li><b>image</b> <code>http://127.0.0.1:40039/img/166.jpg</code></li>
+<li><b>image</b> <code>http://127.0.0.1:46865/img/166.jpg</code></li>
 <li><b>description</b> <code>Birch Bed Frame 166 made for small rooms.</code></li>
 <li><b>brand</b><ul class="tree">
 <li><b>@type</b> <code>Brand</code></li>
@@ -1189,7 +1055,24 @@ input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px sol
 </ul>
 </details>
 </details></div></main>
+<dialog id="how" aria-labelledby="howh"><div class="top"><h2 id="howh" style="margin:0">How it works</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+<p>Schema is hidden code that tells Google and AI systems facts about a page, such as a price or a rating. This tool checks that those facts are complete and match the page.</p>
+<ol><li><b>List the pages.</b> It reads the site's own page list (the sitemap). Without one, it follows links from the home page.</li>
+<li><b>Group them.</b> Pages with similar addresses go together, for example all products.</li>
+<li><b>Open a random sample.</b> Pages in a group usually share one template, so about 20 can stand for thousands. If they differ, it opens more.</li>
+<li><b>Check the facts.</b> It compares the schema with Google's rules, with other schema on the page, and with the text a visitor sees.</li>
+<li><b>Suggest a fix.</b> For products it writes one corrected block, then checks the page again with it.</li></ol>
+<h3>What the colours mean</h3>
+<p><span class="tag error">error</span> Wrong or contradictory. Fix this first.<br><span class="tag warning">warning</span> Something important is missing.<br><span class="tag info">info</span> Nice to have.<br><span class="tag good">ok</span> Nothing wrong found.</p>
+<h3>Good to know</h3><p>Results describe the pages that were opened, so a rare problem can be missed. The visible price is treated as the correct one. Correct schema does not promise more AI citations.</p></dialog>
+<div id="bubble" role="tooltip" hidden></div>
 <script>
+const bub=document.getElementById('bubble');
+const show=e=>{const t=e.target.closest?.('.tip');if(!t){bub.hidden=true;return}bub.textContent=t.dataset.tip;bub.hidden=false;
+const r=t.getBoundingClientRect(),w=bub.offsetWidth,h=bub.offsetHeight;bub.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-w/2+9))+'px';bub.style.top=(r.bottom+h+12>innerHeight?r.top-h-8:r.bottom+8)+'px'};
+for(const n of ['mouseover','focusin','click'])document.addEventListener(n,show);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bub.hidden=true});document.addEventListener('scroll',()=>bub.hidden=true,true);
+document.addEventListener('click',e=>{const d=document.getElementById('how');if(e.target.closest('[data-how]'))d.showModal();else if(e.target===d)d.close()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
 const t=document.getElementById(b.dataset.copy).textContent;
 try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}

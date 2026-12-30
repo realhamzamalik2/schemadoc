@@ -38,3 +38,15 @@ def test_price_split_over_tags_and_korean_sold_out():
     page = read_visible("<h1>의자</h1><p><b>39,000</b>원</p><button>품절</button>")
     assert page.main_price.amount == 39000
     assert page.availability == "OutOfStock"
+
+
+def test_korean_shop_markup_with_full_width_won_and_hidden_span():
+    page = read_visible(
+        "<h1>책장</h1><span aria-hidden='true'><span>￦</span><span>80,000</span></span>"
+        "<span class='sr'>가격 ￦ 80000</span><div>정가: ￦89,900</div>")
+    assert page.main_price.amount == 80_000 and page.main_price.currency == "KRW"
+    assert 89_900 in {p.amount for p in page.prices}
+
+
+def test_menu_hidden_from_screen_readers_is_skipped():
+    assert not read_visible("<h1>x</h1><div aria-hidden='true'>$5.00</div>").prices

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "schemadoc"
-version = "0.1.0"
+version = "0.1.1"
 description = "Map a website's structured data by page type, then check whether it is complete and true."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -278,6 +278,12 @@ def check_truth(products: list[ProductClaim], view: VisiblePage, page_type: str)
         prices = set(claim.prices)
         if prices and main:
             in_range = claim.is_range and min(prices) <= main.amount <= max(prices)
+            if not in_range and prices & shown and main.amount not in prices:
+                issues.append(Issue(
+                    code="truth.price_order", severity="info", where=claim.source,
+                    message=f"Schema says {claim.value('price')}. The page shows it too, but "
+                            f"{main.text} comes first. It may be a member or sale price.",
+                    evidence={"schema": claim.value("price"), "visible": main.text}))
             if not in_range and not prices & shown:
                 old = bool(prices & struck)
                 issues.append(Issue(
@@ -293,6 +299,11 @@ def check_truth(products: list[ProductClaim], view: VisiblePage, page_type: str)
                     code="truth.currency", severity="error", where=claim.source,
                     message=f"Schema currency is {claim.currency}, but the page shows {main.text}",
                     evidence={"schema": claim.currency, "visible": main.currency}))
+        elif prices:
+            issues.append(Issue(
+                code="truth.price_not_read", severity="info", where=claim.source,
+                message="No visible price could be read, so the schema price was not checked "
+                        "against the page", evidence={"schema": claim.value("price")}))
         if claim.availability and view.availability:
             stock = claim.availability in ("InStock", "LimitedAvailability", "OnlineOnly",
                                            "InStoreOnly")

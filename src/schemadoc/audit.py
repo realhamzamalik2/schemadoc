@@ -91,6 +91,12 @@ def analyse_html(html: str, url: str, rendered_html: str | None = None) -> PageR
     return result
 
 
+def _address(url: str) -> tuple[str, str, str]:
+    """An address without the parts that sites often tidy up: http, www and the last slash."""
+    parts = urlsplit(url)
+    return parts.netloc.removeprefix("www."), parts.path.rstrip("/"), parts.query
+
+
 def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None) -> PageResult:
     try:
         page = fetcher.page(url)
@@ -104,6 +110,12 @@ def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None) -> 
         except FetchError as exc:
             render_error = str(exc)
     result = analyse_html(page.html, page.url, rendered)
+    if _address(page.url) != _address(url):
+        result.issues.append(Issue(code="fetch.redirect", severity="info",
+                                   message=f"The address you entered now leads here: {url}"))
+    if not result.blocks:
+        result.issues.append(Issue(code="missing.any", severity="info",
+                                   message="No schema of any kind was found on this page"))
     if render_error:
         result.issues.append(Issue(code="render.failed", severity="info", message=render_error))
     return result
@@ -175,6 +187,10 @@ def check_site(
 
     pages = [r for group in results.values() for r in group]
     good = [p for p in pages if not p.error]
+    if not good:
+        raise FetchError(
+            "The site asked for fewer requests. Please try again later." if fetcher.refused
+            else pages[0].error if pages else "No pages found on this website.")
     groups = [
         g for pattern, (group_urls, group) in _join_small(results, members).items()
         for g in _summarise(pattern, group_urls, group)
@@ -271,6 +287,8 @@ def _group(
 
 # Page messages carry page values. For a group we need one line that covers them all.
 GROUP_TEXT = {
+    "truth.price_order": "The page shows another price before the schema price",
+    "fetch.redirect": "The address in the sitemap leads to another page",
     "syntax.invalid": "A block cannot be read, so everything in it is lost",
     "conflict.price": "Two blocks give the same product different prices",
     "conflict.currency": "Two blocks give the same product different currencies",

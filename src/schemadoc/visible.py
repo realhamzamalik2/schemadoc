@@ -25,9 +25,11 @@ RELATED = re.compile(
 NUM = r"\d{1,3}(?:[.,\s\u00a0]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
 MAN = re.compile(r"(\d+(?:\.\d+)?)\s*만\s*(?:(\d{1,3}(?:,\d{3})|\d{1,4})|(\d)\s*천)?\s*원")
 WON = re.compile(rf"({NUM})\s*원")
-BEFORE = re.compile(rf"(US\$|\$|€|£|₩|¥|\b(?:USD|EUR|GBP|KRW|JPY)\b)\s?({NUM})")
+BEFORE = re.compile(rf"(US\$|\$|€|£|₩|¥|₹|\b(?:USD|EUR|GBP|KRW|JPY)\b)\s?({NUM})")
 AFTER = re.compile(rf"({NUM})\s?(€|£|\b(?:USD|EUR|GBP|KRW|JPY)\b)")
-CURRENCY = {"$": "USD", "US$": "USD", "€": "EUR", "£": "GBP", "₩": "KRW", "¥": "JPY"}
+CURRENCY = {"$": "USD", "US$": "USD", "€": "EUR", "£": "GBP", "₩": "KRW", "¥": "JPY", "₹": "INR"}
+# Korean and Japanese pages often use full-width signs and digits, such as ￦ for ₩.
+WIDE = str.maketrans("￦￥＄￡，．０１２３４５６７８９", "₩¥$£,.0123456789")
 
 # Money that is on the page but is not the price of the product.
 NOT_PRICE_BEFORE = re.compile(
@@ -131,7 +133,8 @@ def find_prices(text: str, struck: bool = False) -> list[Price]:
 def _hidden(el: lxml.html.HtmlElement) -> bool:
     return (
         el.get("hidden") is not None
-        or el.get("aria-hidden") == "true"
+        # On a span this only hides text from screen readers. Shops do it with the styled price.
+        or (el.get("aria-hidden") == "true" and el.tag not in INLINE)
         or bool(HIDDEN_STYLE.search(el.get("style") or ""))
     )
 
@@ -148,7 +151,7 @@ def read_visible(html: str) -> VisiblePage:
 
     def push(text: str | None, struck: bool) -> None:
         if text and text.strip():
-            runs.append((re.sub(r"\s+", " ", text), struck, state["related"]))
+            runs.append((re.sub(r"\s+", " ", text.translate(WIDE)), struck, state["related"]))
 
     def visit(el: lxml.html.HtmlElement, struck: bool) -> None:
         if not isinstance(el.tag, str) or el.tag in SKIP_TAGS or _hidden(el):

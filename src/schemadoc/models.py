@@ -37,6 +37,11 @@ class FactRow(BaseModel):
     cells: dict[str, list[str]]
     agree: bool
 
+    @property
+    def sources(self) -> int:
+        """Places that give a value. The same place before and after JavaScript counts once."""
+        return len({name.removesuffix(" after JS") for name, v in self.cells.items() if v})
+
 
 class Fix(BaseModel):
     snippet: dict[str, Any]
