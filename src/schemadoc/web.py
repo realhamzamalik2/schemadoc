@@ -19,7 +19,7 @@ from .models import PageResult, SiteResult
 from .render import Renderer
 from .report import env, issues_csv, page_html, site_html
 
-app = FastAPI(title="Schema Doctor", docs_url=None, redoc_url=None)
+app = FastAPI(title="SchemaDoc", docs_url=None, redoc_url=None)
 # Other websites open in the same browser must not be able to use this tool.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
@@ -73,7 +73,7 @@ def _work(job: Job, mode: str, url: str, max_pages: int, render: bool) -> None:
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
-    return env.get_template("home.html").render()
+    return env.get_template("home.html").render(live="")
 
 
 @app.post("/start")
@@ -88,7 +88,7 @@ def start(
         if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
             raise HTTPException(400, "Please enter a website address")
     job_id = uuid.uuid4().hex[:12]
-    job = JOBS[job_id] = Job(title="Demo shop" if mode == "demo" else url)
+    job = JOBS[job_id] = Job(title="the demo shop" if mode == "demo" else url)
     while len(JOBS) > 10:
         JOBS.popitem(last=False)
     limit = min(max(max_pages, 1), 500)
@@ -106,10 +106,10 @@ def _job(job_id: str) -> Job:
 def job_page(job_id: str) -> str:
     job = _job(job_id)
     if isinstance(job.result, SiteResult):
-        return site_html(job.result)
+        return site_html(job.result, live=job_id, name=job.title)
     if isinstance(job.result, PageResult):
-        return page_html(job.result)
-    return env.get_template("wait.html").render(job=job, job_id=job_id)
+        return page_html(job.result, live=job_id)
+    return env.get_template("wait.html").render(job=job, job_id=job_id, live=job_id)
 
 
 @app.get("/job/{job_id}/status")
@@ -121,7 +121,8 @@ def status(job_id: str) -> JSONResponse:
 
 @app.get("/job/{job_id}/export.{kind}")
 def export(job_id: str, kind: str) -> Response:
-    result = _job(job_id).result
+    job = _job(job_id)
+    result = job.result
     if result is None:
         raise HTTPException(409, "Not finished yet")
     if kind == "json":
@@ -129,7 +130,11 @@ def export(job_id: str, kind: str) -> Response:
     elif kind == "csv":
         pages = result.pages if isinstance(result, SiteResult) else [result]
         body, media = "\ufeff" + issues_csv(pages), "text/csv; charset=utf-8"
+    elif kind == "html":
+        is_site = isinstance(result, SiteResult)
+        body = site_html(result, name=job.title) if is_site else page_html(result)
+        media = "text/html; charset=utf-8"
     else:
         raise HTTPException(404)
     return Response(body, media_type=media, headers={
-        "Content-Disposition": f'attachment; filename="schema-doctor.{kind}"'})
+        "Content-Disposition": f'attachment; filename="schemadoc.{kind}"'})

@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% import "parts.html" as parts %}{% block title %}Schema check: {{ page.title }}{% endblock %}{% block body %}
-<div class="top"><b>Schema Doctor</b></div><h1>{{ page.title or page.url }}</h1>
+<h1>{{ page.title or page.url }}</h1>
 <p><a href="{{ page.url }}">{{ page.url }}</a><br>{{ type_names[page.page_type] }} page <span class="soft">({{ page.type_reason }})</span>. Schema found: {{ page.types|join(', ') or 'none' }}.</p>
+{% if live is defined %}<p class="row"><a class="btn" href="/">New check</a> <span class="soft">Download:</span> <a class="btn" href="/job/{{ live }}/export.html">Report</a> <a class="btn" href="/job/{{ live }}/export.csv">CSV</a> <a class="btn" href="/job/{{ live }}/export.json">JSON</a></p>{% endif %}
 {{ parts.page_detail(page, 1) }}
 {% endblock %}

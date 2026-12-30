@@ -1,3 +1,4 @@
+{% from "tip.html" import tip %}
 {% macro tree(node, depth=0) %}
 <ul class="tree">
 {% for key, value in node.items() if key not in ('@ref',) %}
@@ -10,7 +11,7 @@
 {% endmacro %}
 {% macro page_detail(page, uid) %}
 {% if page.facts %}
-<h3>Which value does each reader get?</h3>
+<h3>Which value does each reader get? {{ tip("Every row should show one value. A red row means two places on the page disagree.") }}</h3>
 <p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
 {% set cols = page.facts[0].cells.keys()|list %}
 <div class="wrap"><table><tr><th>Fact</th>{% for c in cols %}<th>{{ c }}</th>{% endfor %}<th>Result</th></tr>
@@ -27,7 +28,7 @@
 {% else %}<li><span class="tag good">ok</span> Nothing to report</li>
 {% endfor %}</ul>
 {% if page.fix %}
-<h3>Suggested fix</h3>
+<h3>Suggested fix {{ tip("One block to replace the existing product schema. The tool checks the page again with it.") }}</h3>
 <p>{% if page.fix.verified %}<span class="tag good">Checked</span> Errors on this page go from {{ page.fix.before_errors }} to {{ page.fix.after_errors }} when this block replaces the old ones.{% else %}<span class="tag warning">Needs your input</span> Errors go from {{ page.fix.before_errors }} to {{ page.fix.after_errors }} with this block.{% endif %}</p>
 <ul>{% for d in page.fix.decisions %}<li>{{ d }}</li>{% endfor %}{% for d in page.fix.needs_choice %}<li><b>You choose:</b> {{ d }}</li>{% endfor %}</ul>
 <button data-copy="fix{{ uid }}">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl{{ uid }}">Copy as page template</button>

@@ -85,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
         common(site)
 
     web = sub.add_parser("web", help="start the local web interface")
-    web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--port", type=int, default=8330)
     return parser
 
 
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         print(f"Open http://127.0.0.1:{args.port} in your browser. Press Ctrl+C to stop.")
-        uvicorn.run("schema_doctor.web:app", host="127.0.0.1", port=args.port,
+        uvicorn.run("schemadoc.web:app", host="127.0.0.1", port=args.port,
                     log_level="warning")
         return 0
     if bad := [p for p in args.out if p.suffix.lower() not in (".html", ".csv", ".json")]:

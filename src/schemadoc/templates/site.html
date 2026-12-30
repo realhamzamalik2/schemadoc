@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% import "parts.html" as parts %}{% block title %}Schema map: {{ site.site }}{% endblock %}{% block body %}
-<div class="top"><b>Schema Doctor</b></div><h1>Schema map of {{ site.site }}</h1>
+{% extends "base.html" %}{% import "parts.html" as parts %}{% from "tip.html" import tip %}{% block title %}Schema map: {{ name|default(site.site) }}{% endblock %}{% block body %}
+<h1>Schema map of {{ name|default(site.site) }}</h1>
 <p>Checked <b>{{ site.pages_checked }}</b> of <b>{{ '{:,}'.format(site.urls_found) }}</b> pages in {{ site.seconds }} seconds{% if site.rendered_pages %}, {{ site.rendered_pages }} of them with JavaScript too{% endif %}. Page list from: {{ site.source }}.</p>
+{% if live is defined %}<p class="row"><a class="btn" href="/">New check</a> <span class="soft">Download:</span> <a class="btn" href="/job/{{ live }}/export.html">Report</a> <a class="btn" href="/job/{{ live }}/export.csv">CSV</a> <a class="btn" href="/job/{{ live }}/export.json">JSON</a></p>{% endif %}
 <div class="wrap"><table>
-<tr><th>Page type</th><th>Pages</th><th>Checked</th><th style="min-width:270px">Schema found on checked pages</th><th style="min-width:300px">Problems</th></tr>
+<tr><th>Page type {{ tip("Decided from the page itself: buy button, price, dates, questions. PDP is a product page, PLP is a list of products.") }}</th><th>Pages</th><th>Checked {{ tip("How many pages of this group were really opened.") }}</th><th style="min-width:270px">Schema found on checked pages {{ tip("The share of opened pages that have this schema. At least: what we can expect for the whole group, with 95% confidence.") }}</th><th style="min-width:300px">Problems {{ tip("The number is how many opened pages have the problem. Red is an error, amber is a warning.") }}</th></tr>
 {% for g in site.groups %}
 <tr><td><b>{{ type_names[g.page_type] }}</b><br><code class="soft">{{ g.pattern }}</code></td>
 <td class="num">{% if g.found_is_estimate %}{{ '{:,}'.format(g.found_low) }} to {{ '{:,}'.format(g.found_high) }}<br><span class="soft">estimate</span>{% else %}{{ '{:,}'.format(g.found) }}{% endif %}</td><td class="num">{{ g.checked }}</td>

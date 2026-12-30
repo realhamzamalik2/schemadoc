@@ -1,11 +1,12 @@
 import pytest
 
-from schema_doctor.audit import analyse_html, check_site
-from schema_doctor.demo import PRODUCTS, SCORED, demo_shop, expected_codes, product
-from schema_doctor.fetch import Fetcher, FetchError, read_sitemap
-from schema_doctor.grouping import url_patterns
-from schema_doctor.report import groups_csv, issues_csv, site_html
-from schema_doctor.sampling import likely_range, lower_bound
+from schemadoc.audit import analyse_html, check_site
+from schemadoc.demo import PRODUCTS, SCORED, demo_shop, expected_codes, product
+from schemadoc.fetch import Fetcher, FetchError, read_sitemap
+from schemadoc.grouping import url_patterns
+from schemadoc.report import groups_csv, issues_csv, site_html
+from schemadoc.robots import Robots
+from schemadoc.sampling import likely_range, lower_bound
 
 
 @pytest.fixture(scope="module")
@@ -87,3 +88,37 @@ def test_csv_does_not_run_formulas():
     page = analyse_html("<h1>x</h1>", "=cmd()")
     page.issues = [page.issues[0]] if page.issues else page.issues
     assert "\n=cmd" not in issues_csv([page])
+
+
+def test_robots_rules():
+    text = """\ufeffUser-agent: DOC
+Disallow: /
+
+User-agent: *
+Disallow: /w/
+Disallow: /*.pdf$
+Disallow: /shop
+Allow: /shop/open
+Crawl-delay: 2
+Sitemap: https://a.b/map.xml"""
+    robots = Robots.parse(text, "SchemaDocBot")
+    assert robots.allowed("https://a.b/wiki/Page")
+    assert not robots.allowed("https://a.b/w/index.php")
+    assert not robots.allowed("https://a.b/x.pdf")
+    assert robots.allowed("https://a.b/x.pdf?y")
+    assert not robots.allowed("https://a.b/shop/closed")
+    assert robots.allowed("https://a.b/shop/open/1")
+    assert robots.sitemaps == ["https://a.b/map.xml"] and robots.crawl_delay == 2
+    assert not Robots.parse(text, "doc").allowed("https://a.b/")
+
+
+def test_languages_share_a_pattern():
+    urls = [f"https://a.b/{x}/docs/{i}{i}{i}{i}" for x in ("en-US", "de", "ko") for i in range(4)]
+    assert set(url_patterns(urls).values()) == {"/*/docs/*"}
+
+
+def test_fold_out_menu_is_not_a_faq():
+    menu = "<details><summary>Guides</summary></details>" * 5
+    asked = "<details><summary>Can I return it?</summary></details>" * 5
+    for body, kind in ((menu, "other"), (f"<nav>{asked}</nav>", "other"), (asked, "faq")):
+        assert analyse_html(f"<h1>x</h1>{body}", "https://a.b/docs/x").page_type == kind

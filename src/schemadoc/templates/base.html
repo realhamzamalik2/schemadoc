@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b57'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<title>{% block title %}SchemaDoc{% endblock %}</title>
+<style>
+:root{--ink:#14231f;--soft:#5a6b66;--line:#d5dedb;--bg:#f4f7f6;--card:#fff;--brand:#0b6b57;--err:#b3261e;--errbg:#fdeceb;--warn:#8a5300;--warnbg:#fff3dc;--ok:#11663f;--okbg:#e5f5ec;--info:#36506b;--infobg:#e9f0f7}
+@media(prefers-color-scheme:dark){:root{--ink:#e6efec;--soft:#9db0aa;--line:#2d3b37;--bg:#0f1715;--card:#17211e;--brand:#5cc9ae;--err:#ff9d96;--errbg:#3b1b19;--warn:#f4c06a;--warnbg:#35290f;--ok:#7fd8a8;--okbg:#12301f;--info:#a9c4e2;--infobg:#1b2938}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:24px 20px 64px}h1{font-size:28px;line-height:1.2;margin:8px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:36px 0 12px}h3{font-size:16px;margin:20px 0 8px}
+a{color:var(--brand)}.top{display:flex;gap:16px;justify-content:space-between;align-items:center}.top b{font-size:15px}.soft{color:var(--soft)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card)}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--soft);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}code,pre{font:13px/1.5 ui-monospace,Consolas,"Malgun Gothic",monospace}td code{overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;max-height:440px;margin:8px 0}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}.error{color:var(--err);background:var(--errbg)}.warning{color:var(--warn);background:var(--warnbg)}.info{color:var(--info);background:var(--infobg)}.good{color:var(--ok);background:var(--okbg)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:90px}.bar i{display:block;height:100%;border-radius:3px;background:var(--brand)}
+.cov{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:2px 12px;margin-bottom:8px}.cov .bar{grid-column:1/-1;margin:0}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer}summary:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:5px 0}button{font:inherit;font-weight:600;background:var(--brand);color:var(--card);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}button.quiet{background:none;color:var(--brand);border:1px solid var(--line)}
+input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px solid var(--soft);border-radius:6px;background:var(--card);color:var(--ink)}
+.bad td,.bad th{background:var(--errbg)}.bad td:first-child{color:var(--err);font-weight:700}ul.tree{margin:4px 0;padding-left:20px}
+.tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--soft);color:var(--soft);background:none;padding:0;font-size:12px;line-height:1;font-weight:600;cursor:help;vertical-align:middle}
+#bubble{position:fixed;z-index:9;max-width:290px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:9px 12px;border-radius:6px;pointer-events:none}#bubble[hidden]{display:none}
+dialog{max-width:680px;width:calc(100% - 32px);max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:22px 26px}dialog::backdrop{background:rgb(0 0 0/.45)}dialog li{margin:6px 0}
+nav.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}nav.bar2 b{font-size:17px}nav.bar2 a{color:inherit;text-decoration:none}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}a.btn{border:1px solid var(--line);border-radius:6px;padding:7px 13px;font-weight:600;text-decoration:none}a.btn:focus-visible{outline:3px solid var(--brand)}
+</style></head><body><main>
+<nav class="bar2">{% if live is defined %}<a href="/"><b>SchemaDoc</b></a>{% else %}<b>SchemaDoc</b>{% endif %}<button class="quiet" data-how>How it works</button></nav>
+{% block body %}{% endblock %}
+</main>
+<dialog id="how" aria-labelledby="howh"><div class="top"><h2 id="howh" style="margin:0">How it works</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+<p>Schema is hidden code that tells Google and AI systems facts about a page, such as a price or a rating. This tool checks that those facts are complete and match the page.</p>
+<ol><li><b>List the pages.</b> It reads the site's own page list (the sitemap). Without one, it follows links from the home page.</li>
+<li><b>Group them.</b> Pages with similar addresses go together, for example all products.</li>
+<li><b>Open a random sample.</b> Pages in a group usually share one template, so about 20 can stand for thousands. If they differ, it opens more.</li>
+<li><b>Check the facts.</b> It compares the schema with Google's rules, with other schema on the page, and with the text a visitor sees.</li>
+<li><b>Suggest a fix.</b> For products it writes one corrected block, then checks the page again with it.</li></ol>
+<h3>What the colours mean</h3>
+<p><span class="tag error">error</span> Wrong or contradictory. Fix this first.<br><span class="tag warning">warning</span> Something important is missing.<br><span class="tag info">info</span> Nice to have.<br><span class="tag good">ok</span> Nothing wrong found.</p>
+<h3>Good to know</h3><p>Results describe the pages that were opened, so a rare problem can be missed. The visible price is treated as the correct one. Correct schema does not promise more AI citations.</p></dialog>
+<div id="bubble" role="tooltip" hidden></div>
+<script>
+const bub=document.getElementById('bubble');
+const show=e=>{const t=e.target.closest?.('.tip');if(!t){bub.hidden=true;return}bub.textContent=t.dataset.tip;bub.hidden=false;
+const r=t.getBoundingClientRect(),w=bub.offsetWidth,h=bub.offsetHeight;bub.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-w/2+9))+'px';bub.style.top=(r.bottom+h+12>innerHeight?r.top-h-8:r.bottom+8)+'px'};
+for(const n of ['mouseover','focusin','click'])document.addEventListener(n,show);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bub.hidden=true});document.addEventListener('scroll',()=>bub.hidden=true,true);
+document.addEventListener('click',e=>{const d=document.getElementById('how');if(e.target.closest('[data-how]'))d.showModal();else if(e.target===d)d.close()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+const t=document.getElementById(b.dataset.copy).textContent;
+try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+const old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1500)});
+</script></body></html>

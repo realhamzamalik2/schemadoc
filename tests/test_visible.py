@@ -1,6 +1,6 @@
 import pytest
 
-from schema_doctor.visible import find_prices, parse_number, read_visible
+from schemadoc.visible import find_prices, parse_number, read_visible
 
 
 @pytest.mark.parametrize(("text", "amount", "currency"), [

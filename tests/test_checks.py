@@ -1,7 +1,7 @@
 import json
 
-from schema_doctor.audit import analyse_html
-from schema_doctor.extract import extract_blocks
+from schemadoc.audit import analyse_html
+from schemadoc.extract import extract_blocks
 
 URL = "https://shop.example/products/lamp"
 

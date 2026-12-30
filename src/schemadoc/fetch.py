@@ -9,16 +9,17 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
-from urllib.robotparser import RobotFileParser
 
 import httpx
 from lxml import etree
 
 from . import __version__
 from .extract import parse_html
+from .robots import Robots
 
+BOT_NAME = "SchemaDocBot"
 USER_AGENT = (
-    f"SchemaDoctorBot/{__version__} (+https://github.com/realhamzamalik2/schema-doctor)"
+    f"{BOT_NAME}/{__version__} (+https://github.com/realhamzamalik2/schemadoc)"
 )
 MAX_BYTES = 5_000_000
 MAX_SITEMAPS = 50
@@ -42,7 +43,7 @@ class Fetcher:
     delay: float = 1.0
     timeout: float = 20.0
     client: httpx.Client | None = None
-    _robots: dict[str, RobotFileParser] = field(default_factory=dict)
+    _robots: dict[str, Robots] = field(default_factory=dict)
     _last: dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -72,30 +73,26 @@ class Fetcher:
         finally:
             self._last[host] = time.monotonic()
 
-    def robots(self, url: str) -> RobotFileParser:
+    def robots(self, url: str) -> Robots:
         parts = urlsplit(url)
         root = f"{parts.scheme}://{parts.netloc}"
         if root not in self._robots:
-            parser = RobotFileParser()
+            robots = Robots()
             try:
                 response, body = self._get(root + "/robots.txt")
                 if response.status_code == 200:
-                    parser.parse(body.decode("utf-8", "replace").splitlines())
+                    robots = Robots.parse(body.decode("utf-8", "replace"), BOT_NAME)
                 elif response.status_code >= 500:
-                    parser.disallow_all = True  # the site is struggling, so stay away
-                else:
-                    parser.allow_all = True
+                    robots.disallow_all = True  # the site is struggling, so stay away
             except FetchError:
-                parser.allow_all = True
-            parser.modified()
-            crawl_delay = parser.crawl_delay(USER_AGENT)
-            if crawl_delay:
-                self.delay = max(self.delay, min(float(crawl_delay), 30))
-            self._robots[root] = parser
+                pass
+            if robots.crawl_delay:
+                self.delay = max(self.delay, min(robots.crawl_delay, 30))
+            self._robots[root] = robots
         return self._robots[root]
 
     def allowed(self, url: str) -> bool:
-        return self.robots(url).can_fetch(USER_AGENT, url)
+        return self.robots(url).allowed(url)
 
     def page(self, url: str) -> Page:
         if not self.allowed(url):
@@ -123,7 +120,7 @@ class Fetcher:
         parts = urlsplit(site)
         root = f"{parts.scheme}://{parts.netloc}"
         notes: list[str] = []
-        named = self.robots(site).site_maps() or []
+        named = self.robots(site).sitemaps
         queue = deque(named or [root + "/sitemap.xml", root + "/sitemap_index.xml"])
         seen: set[str] = set()
         urls: dict[str, None] = {}

@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip("httpx")
 from fastapi.testclient import TestClient  # noqa: E402
 
-from schema_doctor.web import app  # noqa: E402
+from schemadoc.web import app  # noqa: E402
 
 
 def test_demo_run_in_the_browser_interface():
@@ -21,6 +21,8 @@ def test_demo_run_in_the_browser_interface():
     assert "Schema map of" in client.get(job).text
     assert client.get(job + "/export.json").json()["urls_found"] == 316
     assert client.get(job + "/export.csv").status_code == 200
+    assert "New check" in client.get(job).text
+    assert "New check" not in client.get(job + "/export.html").text
 
 
 def test_bad_address():

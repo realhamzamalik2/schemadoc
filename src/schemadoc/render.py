@@ -13,7 +13,7 @@ class Renderer:
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
             raise FetchError(
-                "JavaScript rendering needs: pip install 'schema-doctor[render]'"
+                "JavaScript rendering needs: pip install 'schemadoc[render]'"
             ) from exc
         self._pw = sync_playwright().start()
         # Use Chrome or Edge if Playwright's own browser is not downloaded. That saves disk space.

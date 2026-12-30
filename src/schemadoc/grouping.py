@@ -16,6 +16,7 @@ MANY = 10  # more distinct names than this in one place means it is a slot, not 
 PRODUCT_URL = re.compile(r"/(products?|goods|item|dp|p|shop/detail)(/|$|_view|\.)", re.I)
 CATEGORY_URL = re.compile(r"/(categor(y|ies)|collections?|c|list|goods_list)(/|$|\.)", re.I)
 ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
+LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
 
 
@@ -33,10 +34,13 @@ def url_patterns(urls: list[str]) -> dict[str, str]:
         deeper = {parts[u][depth] for u in here if len(parts[u]) > depth + 1}
         buckets: dict[str, list[str]] = defaultdict(list)
         crowded = len(names) > MANY
+        # /en/docs, /de/docs and /ja/docs are one template in several languages.
+        languages = {n for n in names if depth == 0 and LANGUAGE.match(n)}
+        languages = languages if len(languages) >= 3 else set()
         for u in here:
             name = parts[u][depth]
             is_section = name in deeper and names[name] >= 5
-            slot = ID_LIKE.match(name) or (crowded and not is_section)
+            slot = name in languages or ID_LIKE.match(name) or (crowded and not is_section)
             buckets["*" if slot else name].append(u)
         for label, group in buckets.items():
             for u in group:
@@ -76,6 +80,24 @@ def _cards(doc: lxml.html.HtmlElement) -> int:
         if shapes:
             best = max(best, shapes.most_common(1)[0][1])
     return best
+
+
+def _asks_questions(doc: lxml.html.HtmlElement) -> bool:
+    """True when half of the headings in the page itself, and at least three, ask something.
+
+    Fold-out menus use the same tags, so anything inside navigation is skipped.
+    """
+    questions = others = 0
+    for e in doc.iter("h2", "h3", "h4", "h5", "dt", "summary", "button"):
+        text = e.text_content().strip()
+        if not text or any(p.tag in ("nav", "aside", "header", "footer")
+                           for p in e.iterancestors()):
+            continue
+        if text.endswith(("?", "\uff1f")):
+            questions += 1
+        elif e.tag != "button":
+            others += 1
+    return questions >= 3 and questions >= others
 
 
 def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
@@ -121,7 +143,7 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
         add("article", 1, "long text")
     if ARTICLE_URL.search(path):
         add("article", 2, "article URL")
-    if len(doc.findall(".//details")) >= 3 or view.main_text.count("?\n") >= 4:
+    if _asks_questions(doc):
         add("faq", 3, "list of questions")
     if FAQ_URL.search(path):
         add("faq", 2, "help URL")

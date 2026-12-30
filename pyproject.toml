@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "schema-doctor"
+name = "schemadoc"
 version = "0.1.0"
 description = "Map a website's structured data by page type, then check whether it is complete and true."
 readme = "README.md"
@@ -26,10 +26,10 @@ render = ["playwright>=1.44"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
-schemadoc = "schema_doctor.cli:main"
+schemadoc = "schemadoc.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/schema_doctor"]
+packages = ["src/schemadoc"]
 
 [tool.ruff]
 line-length = 100

@@ -13,7 +13,7 @@ from .models import PageResult, SiteResult
 from .rules import PAGE_TYPE_NAMES
 
 env = Environment(
-    loader=PackageLoader("schema_doctor"), autoescape=select_autoescape(["html"]),
+    loader=PackageLoader("schemadoc"), autoescape=select_autoescape(["html"]),
     trim_blocks=True, lstrip_blocks=True,
 )
 env.filters["pct"] = lambda x: f"{x * 100:.0f}%"
@@ -38,12 +38,13 @@ def _examples(site: SiteResult) -> list[PageResult]:
     return list(chosen.values())[:25]
 
 
-def site_html(site: SiteResult) -> str:
-    return env.get_template("site.html").render(site=site, examples=_examples(site))
+def site_html(site: SiteResult, **extra: str) -> str:
+    """Pass `live` (a job id) to add buttons that only work in the web interface."""
+    return env.get_template("site.html").render(site=site, examples=_examples(site), **extra)
 
 
-def page_html(page: PageResult) -> str:
-    return env.get_template("page.html").render(page=page)
+def page_html(page: PageResult, **extra: str) -> str:
+    return env.get_template("page.html").render(page=page, **extra)
 
 
 def _safe(value: object) -> object:

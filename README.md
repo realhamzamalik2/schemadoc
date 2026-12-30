@@ -1,6 +1,6 @@
-# Schema Doctor
+# SchemaDoc
 
-[![CI](https://github.com/realhamzamalik2/schema-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/realhamzamalik2/schema-doctor/actions/workflows/ci.yml)
+[![CI](https://github.com/realhamzamalik2/schemadoc/actions/workflows/ci.yml/badge.svg)](https://github.com/realhamzamalik2/schemadoc/actions/workflows/ci.yml)
 
 Paste a website address and see which schema each type of page has, without opening every page.
 Then check if that schema is complete, and if it matches what visitors see.
@@ -12,7 +12,7 @@ Then check if that schema is complete, and if it matches what visitors see.
 ```
 pip install -e ".[render]"
 schemadoc demo                       # built-in shop with planted mistakes
-schemadoc web                        # local web interface at http://127.0.0.1:8765
+schemadoc web                        # local web interface at http://127.0.0.1:8330
 schemadoc site https://example.com --max-pages 100 --out report.html
 schemadoc check https://example.com/product --render
 ```
@@ -78,7 +78,7 @@ designed. It is not an accuracy figure for real websites.
 
 ## Politeness
 
-Follows robots.txt, names itself as `SchemaDoctorBot`, waits one second between requests and stops
+Follows robots.txt, names itself as `SchemaDocBot`, waits one second between requests and stops
 at the page limit.
 
 ## Inspired by
@@ -86,7 +86,7 @@ at the page limit.
 [schemanator](https://github.com/headwalluk/schemanator) (site-wide consistency),
 [schema-parity](https://github.com/mghdotco/schema-parity) (schema against visible content) and
 [regmark](https://github.com/kairwang01/regmark) (price and stock across shop surfaces). No code
-from these projects is used. Schema Doctor adds grouping by page content, sampling with confidence
+from these projects is used. SchemaDoc adds grouping by page content, sampling with confidence
 levels, a JavaScript comparison, re-checked fixes and Korean shop pages in one flow.
 
 ## Development
