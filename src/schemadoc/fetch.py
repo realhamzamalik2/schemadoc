@@ -138,8 +138,12 @@ class Fetcher:
         self, site: str, crawl_cap: int = 60,
         progress: Callable[[str, int, int], None] = lambda *_: None,
     ) -> tuple[list[str], str, list[str]]:
-        """Return (urls, where they came from, notes)."""
+        """Return (urls, where they came from, notes). The first URL is where the site starts.
+
+        If `site` is a folder such as example.com/kr/ko/, only that folder is listed.
+        """
         parts = urlsplit(site)
+        folder = parts.path.rstrip("/") + "/"
         root = f"{parts.scheme}://{parts.netloc}"
         notes: list[str] = []
         named = self.robots(site).sitemaps
@@ -164,18 +168,36 @@ class Fetcher:
                 continue
             children, pages = read_sitemap(body)
             queue.extend(children)
+            # Large sites name their files by country, so read the ones for this folder first,
+            # and leave out the others once these have listed pages.
+            queue = deque(sorted(queue, key=lambda u: not _names_folder(u, folder)))
             for u in pages:
                 if same_site(u, site) and not SKIP_EXT.search(urlsplit(u).path):
                     urls[u] = None
                 elif not same_site(u, site):
                     elsewhere[urlsplit(u).netloc] += 1
+            if (folder != "/" and _names_folder(address, folder) and _inside(urls, folder)
+                    and not (queue and _names_folder(queue[0], folder))):
+                queue.clear()
         if queue:
             notes.append(f"Stopped after {len(seen)} sitemap files, so page counts are too low.")
         for host, count in elsewhere.most_common(3):
             notes.append(f"The sitemap also lists {count:,} page(s) on {host}. Check that address "
                          "separately.")
         if urls:
-            urls = {root + "/": None, **urls}
+            start = root + "/"
+            if folder != "/":
+                inside = _inside(urls, folder)
+                if inside:
+                    start = next((u for u in inside if urlsplit(u).path + "/" in (
+                        folder, folder + "/")), root + parts.path)
+                    urls = dict.fromkeys(inside)
+                    notes.append(f"Only pages under {folder} were counted, because you entered "
+                                 "that address.")
+                else:
+                    notes.append(f"The sitemap lists no pages under {folder}, so the whole "
+                                 "website was checked.")
+            urls = {start: None, **urls}
             return list(urls)[:MAX_URLS], f"sitemap ({len(seen)} file(s) read)", notes
         notes.append(
             f"No sitemap found. Followed links from the home page instead, up to {crawl_cap} pages."
@@ -213,6 +235,18 @@ def _plain(exc: httpx.HTTPError) -> str:
     if isinstance(exc, httpx.TimeoutException):
         return "The website took too long to answer."
     return f"Could not open the page: {exc or type(exc).__name__}"
+
+
+def _inside(urls: dict[str, None], folder: str) -> list[str]:
+    """The addresses in a folder. A page on its own is not a folder."""
+    found = [u for u in urls if (urlsplit(u).path + "/").startswith(folder)]
+    return found if any(urlsplit(u).path.rstrip("/") + "/" != folder for u in found) else []
+
+
+def _names_folder(address: str, folder: str) -> bool:
+    """True if a sitemap file name has every part of the folder, as prod-ko-KR.xml has kr/ko."""
+    words = re.split(r"[^a-z0-9]+", urlsplit(address).path.lower())
+    return all(part in words for part in re.split(r"[^a-z0-9]+", folder.lower()) if part)
 
 
 def same_site(url: str, site: str) -> bool:

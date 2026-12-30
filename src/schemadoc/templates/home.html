@@ -3,7 +3,7 @@
 <p>Enter a website to see which schema each type of page has, and whether it matches what visitors see.</p>
 <form class="box" method="post" action="/start">
 <p><label for="url"><b>Website or page address</b></label><br><input id="url" type="text" name="url" placeholder="example.com" required style="width:100%"></p>
-<p><label><input type="radio" name="mode" value="site" checked> Whole website</label> {{ tip("Opens a random sample of pages from each group, not every page.") }} &nbsp; <label><input type="radio" name="mode" value="page"> This page only</label></p>
+<p><label><input type="radio" name="mode" value="site" checked> Whole website</label> {{ tip("Opens a random sample of pages from each group, not every page. Add a folder, such as example.com/ko/, to check only that part.") }} &nbsp; <label><input type="radio" name="mode" value="page"> This page only</label></p>
 <p><label>Page limit <input type="number" name="max_pages" value="100" min="1" max="500"></label> {{ tip("The most pages to open. 100 takes about two to three minutes.") }} &nbsp; <label><input type="checkbox" name="render" value="true"> Also compare after JavaScript</label> {{ tip("Opens some pages in your Chrome too, to find schema that only appears after scripts run. Slower.") }}</p>
 <button>Check schema</button></form>
 <form method="post" action="/start" class="row" style="margin-top:16px"><input type="hidden" name="mode" value="demo"><input type="hidden" name="render" value="true"><button class="quiet">Try the demo shop</button> <span class="soft">A made-up shop with planted mistakes. Nothing leaves your computer.</span></form>

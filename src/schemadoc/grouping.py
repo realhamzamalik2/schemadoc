@@ -105,7 +105,7 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
     """Page type and the reason. Schema is not used, so missing schema can still be reported."""
     parts = urlsplit(url)
     path = parts.path or "/"
-    if re.fullmatch(r"/([a-z]{2}(-[a-zA-Z]{2})?/?)?(index\.\w+)?", path) and not parts.query:
+    if re.fullmatch(r"/([a-z]{2}([-/][a-zA-Z]{2})?/?)?(index\.\w+)?", path) and not parts.query:
         return "home", "site root"
     doc = parse_html(html)
     og = open_graph(html)

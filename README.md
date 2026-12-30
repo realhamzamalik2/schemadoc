@@ -21,7 +21,8 @@ JavaScript checks use the Chrome or Edge already on your computer. No API key is
 
 ## What it does
 
-1. **Maps the site.** Reads the sitemap and groups addresses by pattern.
+1. **Maps the site.** Reads the sitemap and groups addresses by pattern. Enter a folder, such as
+   `example.com/kr/ko/`, to check only that part.
 2. **Opens a random sample** from each group, and more pages when they differ.
 3. **Checks the grouping by content.** If `/view.php?no=*` holds both products and articles, the
    group is split. Page type is decided without looking at schema, so missing schema is noticed.

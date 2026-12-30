@@ -182,3 +182,35 @@ def test_redirect_and_missing_schema_are_mentioned():
 
     codes = {i.code for i in check_page("https://a.b/old", _site(answer)).issues}
     assert {"fetch.redirect", "missing.any"} <= codes
+
+
+def test_a_folder_limits_the_check():
+    asked = []
+
+    def answer(request):
+        path = request.url.path
+        asked.append(path)
+        if path == "/robots.txt":
+            return httpx.Response(200, text="Sitemap: https://x.example/sitemap.xml")
+        if path == "/sitemap.xml":
+            names = ["prod-lt-LT.xml", "prod-ko-KR.xml", "cat-ko-KR.xml"]
+            return httpx.Response(200, text="<sitemapindex>" + "".join(
+                f"<sitemap><loc>https://x.example/{n}</loc></sitemap>" for n in names)
+                + "</sitemapindex>")
+        if path.endswith(".xml"):
+            kind, language, country = path[1:-4].split("-")
+            return httpx.Response(200, text="<urlset>" + "".join(
+                f"<url><loc>https://x.example/{country.lower()}/{language}/{kind}/{n}</loc></url>"
+                for n in range(3)) + "</urlset>")
+        return httpx.Response(200, html="<h1>Page</h1>")
+
+    result = check_site("https://x.example/kr/ko/", _site(answer))
+    assert result.urls_found == 7
+    assert {p.url.split("/")[3] for p in result.pages} == {"kr"}
+    assert result.pages[0].url == "https://x.example/kr/ko/"
+    assert "/prod-lt-LT.xml" not in asked
+    assert any("Only pages under /kr/ko/" in n for n in result.notes)
+
+    # One page is not a folder, so the whole website is checked.
+    result = check_site("https://x.example/kr/ko/prod/1", _site(answer))
+    assert any("whole website" in n for n in result.notes)

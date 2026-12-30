@@ -28,7 +28,7 @@ def _shown(value: Any) -> str:
 
 
 def check_entities(pages: list[PageResult], site: str) -> list[Issue]:
-    host = site.split("//")[-1].strip("/").removeprefix("www.")
+    host = site.split("//")[-1].split("/")[0].removeprefix("www.")
     seen: dict[str, dict[Any, list[str]]] = defaultdict(lambda: defaultdict(list))
     for page in pages:
         found: dict[str, Any] = {}

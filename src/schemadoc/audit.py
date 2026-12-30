@@ -112,7 +112,7 @@ def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None) -> 
     result = analyse_html(page.html, page.url, rendered)
     if _address(page.url) != _address(url):
         result.issues.append(Issue(code="fetch.redirect", severity="info",
-                                   message=f"The address you entered now leads here: {url}"))
+                                   message=f"The address {url} now leads to this page"))
     if not result.blocks:
         result.issues.append(Issue(code="missing.any", severity="info",
                                    message="No schema of any kind was found on this page"))
@@ -154,10 +154,13 @@ def check_site(
         order = group[:]
         rng.shuffle(order)
         queues[pattern] = order
+    first = patterns[urls[0]]  # the home page, or the start of the folder that was entered
+    queues[first].remove(urls[0])
+    queues[first].append(urls[0])
 
     results: dict[str, list[PageResult]] = {p: [] for p in members}
     opened = 0
-    active = sorted(members, key=lambda p: (p != "/", -len(members[p])))
+    active = sorted(members, key=lambda p: (p != first, -len(members[p])))
     if len(active) > max_pages:
         notes.append(f"{len(active)} address patterns found, more than the page limit. "
                      "Only the largest were opened.")
@@ -167,7 +170,7 @@ def check_site(
             # Large groups get more turns, but far fewer than their size, so that a small group
             # is not crowded out. The home page goes first.
             pattern = max(active, key=lambda p: (
-                p == "/", math.sqrt(len(members[p])) / (len(results[p]) + 1)))
+                p == first and not results[p], math.sqrt(len(members[p])) / (len(results[p]) + 1)))
             got = results[pattern]
             usable = [r for r in got if not r.error]
             uniform = len({_signature(r) for r in usable}) <= 1
