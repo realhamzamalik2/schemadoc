@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}{% block title %}Schema map: {{ site.site }}{% endblock %}{% block body %}
+<div class="top"><b>Schema Doctor</b></div><h1>Schema map of {{ site.site }}</h1>
+<p>Checked <b>{{ site.pages_checked }}</b> of <b>{{ '{:,}'.format(site.urls_found) }}</b> pages in {{ site.seconds }} seconds{% if site.rendered_pages %}, {{ site.rendered_pages }} of them with JavaScript too{% endif %}. Page list from: {{ site.source }}.</p>
+<div class="wrap"><table>
+<tr><th>Page type</th><th>Pages</th><th>Checked</th><th style="min-width:270px">Schema found on checked pages</th><th style="min-width:300px">Problems</th></tr>
+{% for g in site.groups %}
+<tr><td><b>{{ type_names[g.page_type] }}</b><br><code class="soft">{{ g.pattern }}</code></td>
+<td class="num">{% if g.found_is_estimate %}{{ '{:,}'.format(g.found_low) }} to {{ '{:,}'.format(g.found_high) }}<br><span class="soft">estimate</span>{% else %}{{ '{:,}'.format(g.found) }}{% endif %}</td><td class="num">{{ g.checked }}</td>
+<td>{% for c in g.coverage[:6] %}<div class="cov"><span>{{ c.type }}</span><span class="num">{{ c.share|pct }}{% if c.at_least < c.share %} <span class="soft">at least {{ c.at_least|pct }}</span>{% endif %}</span><div class="bar"><i style="width:{{ c.share|pct }}"></i></div></div>{% else %}<span class="tag warning">{{ 'No schema' if g.checked else 'Not opened' }}</span>{% endfor %}</td>
+<td><ul class="plain">{% for i in g.issues if i.severity != 'info' %}<li><span class="tag {{ i.severity }}">{{ i.pages }}</span> {{ i.message }}</li>{% else %}{% if g.checked %}<li><span class="tag good">ok</span> No errors or warnings</li>{% endif %}{% endfor %}</ul>
+{% set tips = g.issues|selectattr('severity','equalto','info')|list %}{% if tips %}<details><summary class="soft">{{ tips|length }} suggestion(s)</summary><ul>{% for i in tips %}<li>{{ i.message }} ({{ i.pages }})</li>{% endfor %}</ul></details>{% endif %}</td></tr>
+{% endfor %}</table></div>
+<p class="soft">"At least" is the share we can expect across the whole group with 95% confidence, based on the pages checked. Numbers in coloured labels are pages with that problem.</p>
+<h2>Does every page describe the same organization?</h2>
+<div class="box">{% for i in site.site_issues %}<p><span class="tag {{ i.severity }}">{{ i.severity }}</span> {{ i.message }}</p>{% if i.evidence.reference %}<p>Reference: <code>{{ i.evidence.reference }}</code></p>{% for v, urls in i.evidence.different.items() %}<p>Different: <code>{{ v }}</code> <span class="soft">for example {{ urls[0] }}</span></p>{% endfor %}{% elif i.evidence.ids %}<p><code>{{ i.evidence.ids|join(', ') }}</code></p>{% endif %}{% else %}<span class="tag good">ok</span> No differences found on the checked pages.{% endfor %}</div>
+{% if examples %}<h2>Example pages for each problem</h2>
+<div class="box">{% for p in examples %}<details{% if loop.first %} open{% endif %}><summary><b>{{ p.title or p.url }}</b> {% if p.count('error') %}<span class="tag error">{{ p.count('error') }} error(s)</span>{% endif %} {% if p.count('warning') %}<span class="tag warning">{{ p.count('warning') }} warning(s)</span>{% endif %}<br><code class="soft">{{ p.url }}</code></summary>{{ parts.page_detail(p, loop.index) }}</details>{% endfor %}</div>{% endif %}
+{% if site.notes %}<h2>Notes about this run</h2><ul>{% for n in site.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

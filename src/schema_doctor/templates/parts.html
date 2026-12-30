@@ -1,0 +1,40 @@
+{% macro tree(node, depth=0) %}
+<ul class="tree">
+{% for key, value in node.items() if key not in ('@ref',) %}
+<li>{% if value is mapping %}<b>{{ key }}</b>{{ tree(value, depth+1) if depth < 5 }}
+{% elif value is sequence and value is not string %}<b>{{ key }}</b>
+{% for v in value[:12] %}{% if v is mapping %}{{ tree(v, depth+1) if depth < 5 }}{% else %} <code>{{ v }}</code>{% endif %}{% endfor %}{% if value|length > 12 %}<span class="soft">and {{ value|length - 12 }} more</span>{% endif %}
+{% else %}<b>{{ key }}</b> <code>{{ value|string|truncate(160) }}</code>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endmacro %}
+{% macro page_detail(page, uid) %}
+{% if page.facts %}
+<h3>Which value does each reader get?</h3>
+<p class="soft">A text-only reader gets the visible text. A reader of the page code also gets the schema. Only a reader that runs JavaScript gets the "after JS" columns.</p>
+{% set cols = page.facts[0].cells.keys()|list %}
+<div class="wrap"><table><tr><th>Fact</th>{% for c in cols %}<th>{{ c }}</th>{% endfor %}<th>Result</th></tr>
+{% for row in page.facts %}
+<tr{% if not row.agree %} class="bad"{% endif %}><td>{{ row.fact.replace('_',' ') }}</td>
+{% for c in cols %}<td>{% if row.cells.get(c) %}{{ row.cells[c]|join(' / ') }}{% else %}<span class="soft">not given</span>{% endif %}</td>{% endfor %}
+<td>{% if row.cells.values()|select|list|length < 2 %}<span class="tag info">One source</span>{% elif row.agree %}<span class="tag good">Same</span>{% else %}<span class="tag error">Differs</span>{% endif %}</td></tr>
+{% endfor %}</table></div>
+{% endif %}
+<h3>Findings</h3>
+<ul class="plain">
+{% for i in page.issues %}
+<li><span class="tag {{ i.severity }}">{{ i.severity }}</span> {{ i.message }}{% if i.evidence.times %} ({{ i.evidence.times }} times){% endif %}{% if i.where %} <span class="soft">{{ i.where }}</span>{% endif %}{% if i.evidence.doc %} <a href="{{ i.evidence.doc }}">Rule</a>{% endif %}</li>
+{% else %}<li><span class="tag good">ok</span> Nothing to report</li>
+{% endfor %}</ul>
+{% if page.fix %}
+<h3>Suggested fix</h3>
+<p>{% if page.fix.verified %}<span class="tag good">Checked</span> Errors on this page go from {{ page.fix.before_errors }} to {{ page.fix.after_errors }} when this block replaces the old ones.{% else %}<span class="tag warning">Needs your input</span> Errors go from {{ page.fix.before_errors }} to {{ page.fix.after_errors }} with this block.{% endif %}</p>
+<ul>{% for d in page.fix.decisions %}<li>{{ d }}</li>{% endfor %}{% for d in page.fix.needs_choice %}<li><b>You choose:</b> {{ d }}</li>{% endfor %}</ul>
+<button data-copy="fix{{ uid }}">Copy fixed JSON-LD</button> <button class="quiet" data-copy="tpl{{ uid }}">Copy as page template</button>
+<pre id="fix{{ uid }}">{{ page.fix.snippet|pretty }}</pre><pre id="tpl{{ uid }}" hidden>{{ page.fix.template|pretty }}</pre>
+{% endif %}
+<details><summary>All schema on this page ({{ page.blocks|length }} blocks)</summary>
+{% for b in page.blocks %}<h3>{{ b.label }} {% if b.error %}<span class="tag error">cannot be read</span>{% endif %}</h3>
+{% if b.error %}<p>{{ b.error }}</p>{% endif %}{% for e in b.entities %}{{ tree(e) }}{% endfor %}{% endfor %}
+</details>
+{% endmacro %}

@@ -1,0 +1,40 @@
+import pytest
+
+from schema_doctor.visible import find_prices, parse_number, read_visible
+
+
+@pytest.mark.parametrize(("text", "amount", "currency"), [
+    ("$1,299.00", 1299, "USD"), ("1.299,00 €", 1299, "EUR"), ("₩39,000", 39000, "KRW"),
+    ("39,000원", 39000, "KRW"), ("12만 9,000원", 129000, "KRW"), ("129만원", 1290000, "KRW"),
+    ("3만 9천원", 39000, "KRW"), ("KRW 15,000", 15000, "KRW"),
+])
+def test_prices(text, amount, currency):
+    (price,) = find_prices(text)
+    assert (price.amount, price.currency) == (amount, currency)
+
+
+@pytest.mark.parametrize("text", [
+    "Save $10 today", "$25/month", "Free delivery over $50", "5,000원 할인",
+    "50,000원 이상 무료배송", "월 12,000원",
+])
+def test_money_that_is_not_the_price(text):
+    assert find_prices(text) == []
+
+
+def test_number_styles():
+    assert parse_number("1,299") == parse_number("1.299") == parse_number("1 299,00") == 1299
+    assert parse_number("12.5") == 12.5
+
+
+def test_hidden_struck_and_related_prices():
+    page = read_visible(
+        "<body><h1>Lamp</h1><p style='display:none'>$5</p><del>$90</del> <b>$70</b>"
+        "<button>Buy now</button><h2>You may also like</h2><p>$33</p></body>")
+    assert [(p.amount, p.struck) for p in page.prices] == [(90, True), (70, False)]
+    assert page.main_price.amount == 70 and page.availability == "InStock"
+
+
+def test_price_split_over_tags_and_korean_sold_out():
+    page = read_visible("<h1>의자</h1><p><b>39,000</b>원</p><button>품절</button>")
+    assert page.main_price.amount == 39000
+    assert page.availability == "OutOfStock"

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}{% block title %}Schema check: {{ page.title }}{% endblock %}{% block body %}
+<div class="top"><b>Schema Doctor</b></div><h1>{{ page.title or page.url }}</h1>
+<p><a href="{{ page.url }}">{{ page.url }}</a><br>{{ type_names[page.page_type] }} page <span class="soft">({{ page.type_reason }})</span>. Schema found: {{ page.types|join(', ') or 'none' }}.</p>
+{{ parts.page_detail(page, 1) }}
+{% endblock %}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Schema Doctor{% endblock %}</title>
+<style>
+:root{--ink:#14231f;--soft:#5a6b66;--line:#d5dedb;--bg:#f4f7f6;--card:#fff;--brand:#0b6b57;--err:#b3261e;--errbg:#fdeceb;--warn:#8a5300;--warnbg:#fff3dc;--ok:#11663f;--okbg:#e5f5ec;--info:#36506b;--infobg:#e9f0f7}
+@media(prefers-color-scheme:dark){:root{--ink:#e6efec;--soft:#9db0aa;--line:#2d3b37;--bg:#0f1715;--card:#17211e;--brand:#5cc9ae;--err:#ff9d96;--errbg:#3b1b19;--warn:#f4c06a;--warnbg:#35290f;--ok:#7fd8a8;--okbg:#12301f;--info:#a9c4e2;--infobg:#1b2938}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:24px 20px 64px}h1{font-size:28px;line-height:1.2;margin:8px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:36px 0 12px}h3{font-size:16px;margin:20px 0 8px}
+a{color:var(--brand)}.top{display:flex;gap:16px;justify-content:space-between;align-items:center}.top b{font-size:15px}.soft{color:var(--soft)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card)}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--soft);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}code,pre{font:13px/1.5 ui-monospace,Consolas,"Malgun Gothic",monospace}td code{overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;max-height:440px;margin:8px 0}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}.error{color:var(--err);background:var(--errbg)}.warning{color:var(--warn);background:var(--warnbg)}.info{color:var(--info);background:var(--infobg)}.good{color:var(--ok);background:var(--okbg)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:90px}.bar i{display:block;height:100%;border-radius:3px;background:var(--brand)}
+.cov{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:2px 12px;margin-bottom:8px}.cov .bar{grid-column:1/-1;margin:0}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer}summary:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:5px 0}button{font:inherit;font-weight:600;background:var(--brand);color:var(--card);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}button.quiet{background:none;color:var(--brand);border:1px solid var(--line)}
+input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px solid var(--soft);border-radius:6px;background:var(--card);color:var(--ink)}
+.bad td,.bad th{background:var(--errbg)}.bad td:first-child{color:var(--err);font-weight:700}ul.tree{margin:4px 0;padding-left:20px}
+</style></head><body><main>
+{% block body %}{% endblock %}
+</main>
+<script>
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+const t=document.getElementById(b.dataset.copy).textContent;
+try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+const old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1500)});
+</script></body></html>

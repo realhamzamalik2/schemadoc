@@ -1,0 +1,9 @@
+﻿page_type,pattern,pages_found,estimated,checked,schema_type,pages_with_type,share_of_checked,at_least_95pct_confidence
+product,/view.php?no=*,270,True,36,BreadcrumbList,36,1.000,0.920
+product,/view.php?no=*,270,True,36,Product,35,0.972,0.875
+category,/category/*,12,False,12,BreadcrumbList,12,1.000,1.000
+article,/view.php?no=*,30,True,4,BreadcrumbList,4,1.000,0.473
+article,/view.php?no=*,30,True,4,BlogPosting,4,1.000,0.473
+home,/,1,False,1,WebSite,1,1.000,1.000
+home,/,1,False,1,Organization,1,1.000,1.000
+faq,/help/...,3,False,3,FAQPage,3,1.000,1.000
