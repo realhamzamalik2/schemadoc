@@ -1,3 +1,4 @@
+import httpx
 import pytest
 
 from schemadoc.audit import analyse_html, check_site
@@ -122,3 +123,28 @@ def test_fold_out_menu_is_not_a_faq():
     asked = "<details><summary>Can I return it?</summary></details>" * 5
     for body, kind in ((menu, "other"), (f"<nav>{asked}</nav>", "other"), (asked, "faq")):
         assert analyse_html(f"<h1>x</h1>{body}", "https://a.b/docs/x").page_type == kind
+
+
+def test_stops_when_the_site_asks_for_fewer_requests():
+    calls = []
+
+    def answer(request):
+        calls.append(request.url.path)
+        if request.url.path == "/sitemap.xml":
+            rows = "".join(f"<url><loc>http://a.b/products/{i}</loc></url>" for i in range(50))
+            return httpx.Response(200, text=f'<urlset xmlns="http://x">{rows}</urlset>')
+        return httpx.Response(404 if request.url.path == "/robots.txt" else 429)
+
+    fetcher = Fetcher(delay=0, client=httpx.Client(transport=httpx.MockTransport(answer)))
+    fetcher._slow_down = lambda r, slow=fetcher._slow_down: (slow(r), setattr(fetcher, "delay", 0))
+    result = check_site("http://a.b", fetcher)
+    assert len([c for c in calls if c not in ("/robots.txt", "/sitemap.xml",
+                                              "/sitemap_index.xml")]) <= 3
+    assert any("429" in n for n in result.notes)
+
+
+def test_article_that_sells_something_is_an_article():
+    body = "<h1>Our new shoe</h1><p>$98.00</p><button>Add to cart</button><article>x</article>"
+    assert analyse_html(body, "https://a.b/blogs/news/shoe").page_type == "article"
+    assert analyse_html(body, "https://a.b/products/shoe").page_type == "product"
+    assert analyse_html("<h1>Men</h1>", "https://a.b/collections/men").page_type == "category"

@@ -7,6 +7,7 @@ import io
 import re
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
@@ -24,7 +25,10 @@ USER_AGENT = (
 MAX_BYTES = 5_000_000
 MAX_SITEMAPS = 50
 MAX_URLS = 200_000
-SKIP_EXT = re.compile(r"\.(jpe?g|png|gif|webp|svg|pdf|zip|mp4|css|js|xml|ico|woff2?)$", re.I)
+SITEMAP_BYTES = 50_000_000  # the limit in the sitemap standard
+SITEMAP_SECONDS = 60
+SKIP_EXT = re.compile(
+    r"\.(jpe?g|png|gif|webp|svg|pdf|zip|mp4|css|js|xml|ico|woff2?|md|txt|json)$", re.I)
 
 
 class FetchError(Exception):
@@ -43,6 +47,8 @@ class Fetcher:
     delay: float = 1.0
     timeout: float = 20.0
     client: httpx.Client | None = None
+    refused: bool = False  # the site kept answering "too many requests"
+    _too_many: int = 0
     _robots: dict[str, Robots] = field(default_factory=dict)
     _last: dict[str, float] = field(default_factory=dict)
 
@@ -55,23 +61,35 @@ class Fetcher:
     def close(self) -> None:
         self.client.close()
 
-    def _get(self, url: str) -> tuple[httpx.Response, bytes]:
+    def _get(self, url: str, limit: int = MAX_BYTES) -> tuple[httpx.Response, bytes]:
         host = urlsplit(url).netloc
         wait = self._last.get(host, 0) + self.delay - time.monotonic()
         if wait > 0:
             time.sleep(wait)
         try:
             with self.client.stream("GET", url) as response:
-                body = b""
+                body = bytearray()
                 for chunk in response.iter_bytes():
                     body += chunk
-                    if len(body) > MAX_BYTES:
-                        raise FetchError(f"Larger than {MAX_BYTES // 1_000_000} MB, skipped")
-                return response, body
+                    if len(body) > limit:
+                        raise FetchError(f"Larger than {limit // 1_000_000} MB, skipped")
+                self._slow_down(response)
+                return response, bytes(body)
         except httpx.HTTPError as exc:
             raise FetchError(f"Could not open the page: {exc}") from exc
         finally:
             self._last[host] = time.monotonic()
+
+    def _slow_down(self, response: httpx.Response) -> None:
+        """Wait longer each time the site says there are too many requests, then give up."""
+        if response.status_code != 429:
+            self._too_many = 0
+            return
+        self._too_many += 1
+        self.refused = self._too_many >= 3
+        asked = response.headers.get("retry-after", "")
+        wait = int(asked) if asked.isdigit() else 0
+        self.delay = min(max(self.delay * 2, wait), 30)
 
     def robots(self, url: str) -> Robots:
         parts = urlsplit(url)
@@ -115,7 +133,10 @@ class Fetcher:
         html = re.sub(r"^\s*<\?xml[^>]*\?>", "", html)
         return Page(str(response.url), response.status_code, html)
 
-    def discover(self, site: str, crawl_cap: int = 60) -> tuple[list[str], str, list[str]]:
+    def discover(
+        self, site: str, crawl_cap: int = 60,
+        progress: Callable[[str, int, int], None] = lambda *_: None,
+    ) -> tuple[list[str], str, list[str]]:
         """Return (urls, where they came from, notes)."""
         parts = urlsplit(site)
         root = f"{parts.scheme}://{parts.netloc}"
@@ -124,13 +145,16 @@ class Fetcher:
         queue = deque(named or [root + "/sitemap.xml", root + "/sitemap_index.xml"])
         seen: set[str] = set()
         urls: dict[str, None] = {}
-        while queue and len(seen) < MAX_SITEMAPS and len(urls) < MAX_URLS:
+        stop = time.monotonic() + SITEMAP_SECONDS
+        while (queue and len(seen) < MAX_SITEMAPS and len(urls) < MAX_URLS
+               and time.monotonic() < stop):
             address = queue.popleft()
             if address in seen:
                 continue
             seen.add(address)
+            progress(f"Reading the sitemap (file {len(seen)}, {len(urls):,} pages listed)", 0, 0)
             try:
-                response, body = self._get(address)
+                response, body = self._get(address, SITEMAP_BYTES)
             except FetchError as exc:
                 notes.append(f"Sitemap {address}: {exc}")
                 continue
@@ -149,13 +173,16 @@ class Fetcher:
         notes.append(
             f"No sitemap found. Followed links from the home page instead, up to {crawl_cap} pages."
         )
-        return self._crawl(root + "/", crawl_cap), "links", notes
+        return self._crawl(root + "/", crawl_cap, progress), "links", notes
 
-    def _crawl(self, start: str, cap: int) -> list[str]:
+    def _crawl(
+        self, start: str, cap: int, progress: Callable[[str, int, int], None]
+    ) -> list[str]:
         queue, known, opened = deque([start]), {start: None}, 0
         while queue and opened < cap:
             url = queue.popleft()
             opened += 1
+            progress("No sitemap found, following links", opened, cap)
             try:
                 page = self.page(url)
             except FetchError:

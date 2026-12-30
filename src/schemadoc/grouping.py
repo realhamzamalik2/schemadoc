@@ -15,6 +15,7 @@ ID_LIKE = re.compile(r"^(\d+|[0-9a-f]{8,}|.*\d{4,}.*|[A-Z0-9_-]{8,})(\.\w{2,5})?
 MANY = 10  # more distinct names than this in one place means it is a slot, not a section
 PRODUCT_URL = re.compile(r"/(products?|goods|item|dp|p|shop/detail)(/|$|_view|\.)", re.I)
 CATEGORY_URL = re.compile(r"/(categor(y|ies)|collections?|c|list|goods_list)(/|$|\.)", re.I)
+CATEGORY_WORD = re.compile(r"/(categor(y|ies)|collections)(/|$)", re.I)
 ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
 LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
@@ -132,7 +133,8 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
     if cards >= 6 and prices >= 5:
         add("category", 4, f"{cards} product cards")
     if CATEGORY_URL.search(path):
-        add("category", 2, "category URL")
+        # Shops that load their lists with JavaScript show no cards, only this clear address.
+        add("category", 3 if CATEGORY_WORD.search(path) else 2, "category URL")
     if doc.find(".//article") is not None:
         add("article", 1, "article tag")
     if og.get("og:type") == "article":
@@ -143,6 +145,8 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
         add("article", 1, "long text")
     if ARTICLE_URL.search(path):
         add("article", 2, "article URL")
+        if not PRODUCT_URL.search(path):
+            add("product", -3, "article URL")  # posts often show a product to buy
     if _asks_questions(doc):
         add("faq", 3, "list of questions")
     if FAQ_URL.search(path):

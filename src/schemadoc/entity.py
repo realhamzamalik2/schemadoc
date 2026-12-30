@@ -23,6 +23,10 @@ def _values(node: dict[str, Any], prop: str) -> Any:
     return value.rstrip("/") if prop == "url" else value
 
 
+def _shown(value: Any) -> str:
+    return ", ".join(value) if isinstance(value, tuple) else str(value)
+
+
 def check_entities(pages: list[PageResult], site: str) -> list[Issue]:
     host = site.split("//")[-1].strip("/").removeprefix("www.")
     seen: dict[str, dict[Any, list[str]]] = defaultdict(lambda: defaultdict(list))
@@ -57,14 +61,13 @@ def check_entities(pages: list[PageResult], site: str) -> list[Issue]:
         usual, usual_urls = home or ranked[0]
         ranked = [kv for kv in ranked if kv[0] != usual]
         total = sum(len(v) for v in values.values())
-        odd = {str(list(v) if isinstance(v, tuple) else v): urls[:3] for v, urls in ranked}
+        odd = {_shown(v): urls[:3] for v, urls in ranked}
         issues.append(Issue(
             code=f"entity.{key}", severity="warning",
             message=f"Organization {key} is not the same across the site: "
                     f"{total - len(usual_urls)} of {total} pages differ from the "
                     + ("home page" if home else "most common value"),
-            evidence={"reference": list(usual) if isinstance(usual, tuple) else usual,
-                      "different": odd}))
+            evidence={"reference": _shown(usual), "different": odd}))
     return issues
 
 

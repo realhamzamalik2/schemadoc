@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 import time
 from collections import Counter, defaultdict
@@ -64,6 +65,8 @@ def analyse_html(html: str, url: str, rendered_html: str | None = None) -> PageR
         issues += check_render(raw_blocks, js_blocks, raw_view, js_view)
     types = list(dict.fromkeys(t for b in blocks for e in b.entities for t in types_of(e)))
     for name, severity in EXPECTED.get(page_type, []):
+        if name == "Article" and {"Blog", "CollectionPage"} & set(types):
+            continue  # a list of articles, not one article
         if not any(base_type(t) == name for t in types) and not (
             name == "Product" and "ProductGroup" in types
         ) and not (name == "Organization" and any(
@@ -118,7 +121,7 @@ def check_site(
     """Map a site without opening every page.
 
     1. Read the sitemap and group addresses by pattern.
-    2. Open random pages from each group in turns, so a small group is never crowded out.
+    2. Open random pages from each group, with more turns for larger groups.
     3. After `sample` pages, stop a group whose pages all look the same. Keep opening pages, up
        to `max_sample`, while they differ.
     4. Split a group when its pages turn out to be different kinds of page.
@@ -128,7 +131,7 @@ def check_site(
     if "://" not in site:
         site = "https://" + site
     say("Reading the sitemap", 0, 0)
-    urls, source, notes = fetcher.discover(site)
+    urls, source, notes = fetcher.discover(site, progress=say)
     patterns = url_patterns(urls)
     members: dict[str, list[str]] = defaultdict(list)
     for url, pattern in patterns.items():
@@ -148,22 +151,23 @@ def check_site(
                      "Only the largest were opened.")
     renderer = Renderer() if render_per_group else None
     try:
-        while active and opened < max_pages:
-            for pattern in list(active):
-                if opened >= max_pages:
-                    break
-                got = results[pattern]
-                usable = [r for r in got if not r.error]
-                uniform = len({_signature(r) for r in usable}) <= 1
-                limit = sample if uniform else max_sample
-                if not queues[pattern] or len(got) >= limit:
-                    active.remove(pattern)
-                    continue
-                url = queues[pattern].pop()
-                use_js = renderer if len(usable) < render_per_group else None
-                say(f"Checking {urlsplit(url).path or '/'}", opened, max_pages)
-                got.append(check_page(url, fetcher, use_js))
-                opened += 1
+        while active and opened < max_pages and not fetcher.refused:
+            # Large groups get more turns, but far fewer than their size, so that a small group
+            # is not crowded out. The home page goes first.
+            pattern = max(active, key=lambda p: (
+                p == "/", math.sqrt(len(members[p])) / (len(results[p]) + 1)))
+            got = results[pattern]
+            usable = [r for r in got if not r.error]
+            uniform = len({_signature(r) for r in usable}) <= 1
+            limit = sample if uniform else max_sample
+            if not queues[pattern] or len(got) >= limit:
+                active.remove(pattern)
+                continue
+            url = queues[pattern].pop()
+            use_js = renderer if len(usable) < render_per_group else None
+            say(f"Checking {urlsplit(url).path or '/'}", opened, max_pages)
+            got.append(check_page(url, fetcher, use_js))
+            opened += 1
     finally:
         if renderer:
             renderer.close()
@@ -176,7 +180,9 @@ def check_site(
     ]
     rank = list(EXPECTED) + ["faq", "other"]
     groups.sort(key=lambda g: (rank.index(g.page_type), -g.found))
-    if opened >= max_pages and active:
+    if fetcher.refused:
+        notes.append("Stopped early because the site asked for fewer requests (status 429).")
+    elif opened >= max_pages and active:
         notes.append(f"Stopped at the limit of {max_pages} pages.")
     failed = Counter(p.error for p in pages if p.error)
     notes += [f"{n} page(s) not checked: {why}" for why, n in failed.items()]
