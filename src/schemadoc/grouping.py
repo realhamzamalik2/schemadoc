@@ -19,6 +19,7 @@ CATEGORY_WORD = re.compile(r"/(cat|categor(y|ies)|collections)(/|$)", re.I)
 ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
 LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
 GALLERY_URL = re.compile(r"/(gallery|galleries|inspirations?|lookbooks?|rooms)/", re.I)
+HOME_PATH = re.compile(r"/([a-z]{2}([-/][a-zA-Z]{2})?/?)?((index|home|main)(\.\w+)?/?)?")
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
 
 
@@ -50,6 +51,18 @@ def url_patterns(urls: list[str]) -> dict[str, str]:
             collapse(group, depth + 1)
 
     collapse(urls, 0)
+
+    # /product/tvs/*, /product/dryers/* and twenty more are one template: /product/*/*.
+    shelves: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    for labels in out.values():
+        if len(labels) >= 3 and labels[-1] == "*":
+            shelves[tuple(labels[:-2])].add(labels[-2])
+    for labels in out.values():
+        parent = tuple(labels[:-2])
+        if len(shelves.get(parent, ())) > MANY and labels[-1] == "*" and (
+            PRODUCT_URL.search("/" + "/".join(parent) + "/")
+        ):
+            labels[-2] = "*"
 
     values: dict[tuple[str, str], set[str]] = defaultdict(set)
     queries = {u: parse_qsl(s.query) for u, s in split.items()}
@@ -106,7 +119,7 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
     """Page type and the reason. Schema is not used, so missing schema can still be reported."""
     parts = urlsplit(url)
     path = parts.path or "/"
-    if re.fullmatch(r"/([a-z]{2}([-/][a-zA-Z]{2})?/?)?(index\.\w+)?", path) and not parts.query:
+    if HOME_PATH.fullmatch(path) and not parts.query:
         return "home", "site root"
     doc = parse_html(html)
     og = open_graph(html)
@@ -131,6 +144,8 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
         add("product", -3, "no price")
     if PRODUCT_URL.search(path):
         add("product", 2, "product URL")
+        if view.h1 and re.search(r"\d", path.rstrip("/").rsplit("/", 1)[-1]):
+            add("product", 1, "product code in URL")
     if cards >= 6 and prices >= 5:
         add("category", 4, f"{cards} product cards")
     if CATEGORY_URL.search(path):

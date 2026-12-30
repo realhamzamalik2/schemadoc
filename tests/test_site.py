@@ -224,3 +224,31 @@ def test_groups_that_were_not_opened_are_folded(site):
     page = site_html(site.model_copy(update={"groups": [*site.groups, group]}))
     assert "1 more address group(s)" in page and page.index("/shut/*") > page.index("</table>")
     assert "more address group(s)" not in site_html(site)
+
+
+def test_www_is_tried_when_the_short_address_is_silent():
+    def answer(request):
+        if request.url.host == "x.example":
+            raise httpx.ConnectTimeout("timed out")
+        return httpx.Response(200 if request.url.path == "/" else 404, html="<h1>Shop</h1>")
+
+    result = check_site("x.example", _site(answer))
+    assert result.site == "https://www.x.example" and result.pages_checked == 1
+    assert any(n.startswith("x.example did not answer") for n in result.notes)
+    page = check_page("https://x.example/", _site(answer))
+    assert page.url == "https://www.x.example/"
+    assert "fetch.www" in {i.code for i in page.issues}
+
+
+def test_product_page_that_loads_its_price_later():
+    body = "<h1>Air purifier</h1><p>Clean air.</p>"
+    assert analyse_html(body, "https://a.b/product/air-purifier/fs063psdam").page_type == "product"
+    assert analyse_html(body, "https://a.b/product/air-purifier").page_type == "other"
+    assert analyse_html(body, "https://a.b/home").page_type == "home"
+
+
+def test_many_product_shelves_are_one_group():
+    urls = [f"https://a.b/{top}/{name}s/item{n}000" for top in ("product", "about")
+            for name in "abcdefghijkl" for n in range(6)]
+    patterns = set(url_patterns(urls).values())
+    assert "/product/*/*" in patterns and "/about/as/*" in patterns

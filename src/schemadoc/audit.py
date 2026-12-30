@@ -98,6 +98,7 @@ def _address(url: str) -> tuple[str, str, str]:
 
 
 def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None) -> PageResult:
+    entered, url = url, fetcher.reach(url)
     try:
         page = fetcher.page(url)
     except FetchError as exc:
@@ -113,6 +114,10 @@ def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None) -> 
     if _address(page.url) != _address(url):
         result.issues.append(Issue(code="fetch.redirect", severity="info",
                                    message=f"The address {url} now leads to this page"))
+    if url != entered:
+        result.issues.append(Issue(code="fetch.www", severity="info",
+                                   message=f"{urlsplit(entered).netloc} did not answer, so "
+                                   f"{urlsplit(url).netloc} was checked"))
     if not result.blocks:
         result.issues.append(Issue(code="missing.any", severity="info",
                                    message="No schema of any kind was found on this page"))
@@ -143,7 +148,11 @@ def check_site(
     if "://" not in site:
         site = "https://" + site
     say("Reading the sitemap", 0, 0)
+    entered, site = site, fetcher.reach(site)
     urls, source, notes = fetcher.discover(site, progress=say)
+    if site != entered:
+        notes.append(f"{urlsplit(entered).netloc} did not answer, so {urlsplit(site).netloc} "
+                     "was checked.")
     patterns = url_patterns(urls)
     members: dict[str, list[str]] = defaultdict(list)
     for url, pattern in patterns.items():

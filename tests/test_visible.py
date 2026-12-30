@@ -50,3 +50,19 @@ def test_korean_shop_markup_with_full_width_won_and_hidden_span():
 
 def test_menu_hidden_from_screen_readers_is_skipped():
     assert not read_visible("<h1>x</h1><div aria-hidden='true'>$5.00</div>").prices
+
+
+def test_parts_that_react_sends_late_are_read_in_place():
+    html = """<body><header><a>장바구니</a></header><main><template id="B:0"></template></main>
+    <footer>LG</footer><div hidden id="S:0"><h1>물걸레</h1>
+    <p><span>할인 전 기준가</span>12,100원</p>
+    <span><span>할인율</span>5%</span><em>11,400</em><span>원</span>
+    <dl><dt>택배배송 3,000원</dt></dl></div></body>"""
+    page = read_visible(html)
+    assert page.h1 == "물걸레" and page.main_price.amount == 11400
+    assert [p.amount for p in page.prices if not p.struck] == [11400]
+    assert not page.buyable  # the cart link is in the menu
+
+
+def test_three_primary_colours_is_not_a_price():
+    assert find_prices("정밀 컬러 기술로 3원색") == []

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -158,7 +159,28 @@ def _rdfa_nodes(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def parse_html(html: str) -> lxml.html.HtmlElement:
     parser = lxml.html.HTMLParser(encoding="utf-8")
-    return lxml.html.document_fromstring((html or "<html></html>").encode("utf-8"), parser=parser)
+    doc = lxml.html.document_fromstring((html or "<html></html>").encode("utf-8"), parser=parser)
+    _place_streamed(doc)
+    return doc
+
+
+def _place_streamed(doc: lxml.html.HtmlElement) -> None:
+    """Put late parts of a React page where they belong.
+
+    React sends slow parts at the end of the page as <div hidden id="S:0">, and a small script
+    moves each into the place marked <template id="B:0">. The text is in the page code, so read
+    it there without running the script.
+    """
+    late = [d for d in doc.iter("div") if d.get("hidden") is not None
+            and re.fullmatch(r"S:\w+", d.get("id") or "")]
+    if not late:
+        return
+    places = {t.get("id"): t for t in doc.iter("template") if t.get("id")}
+    for div in late:
+        del div.attrib["hidden"]
+        place = places.get("B:" + div.get("id")[2:])
+        if place is not None and place.getparent() is not None and div not in place.iterancestors():
+            place.addprevious(div)
 
 
 def extract_blocks(html: str, url: str = "https://example.com/") -> list[Block]:

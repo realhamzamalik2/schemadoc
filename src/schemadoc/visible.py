@@ -33,13 +33,16 @@ WIDE = str.maketrans("￦￥＄￡，．０１２３４５６７８９", "₩¥$
 
 # Money that is on the page but is not the price of the product.
 NOT_PRICE_BEFORE = re.compile(
-    r"(save|over|above|off|coupon|points?|from only|shipping|delivery|월|할인|적립|쿠폰|배송비)"
-    r"\s*:?\s*$",
+    r"(save|over|above|off|coupon|points?|from only|shipping|delivery|월|할인|적립|쿠폰|"
+    r"배송비|배송료|택배(배송)?|설치비)\s*:?\s*$",
     re.I,
 )
 NOT_PRICE_AFTER = re.compile(
     r"^\s*(/\s*mo|per month|a month|off\b|discount|credit|이상|할인|적립|쿠폰|이하|x\s*\d|씩)", re.I
 )
+
+# "Before the discount" marks an old price, even when it is not crossed out in the page code.
+OLD_LABEL = re.compile(r"할인\s*전\s*(기준가|가격|금액|판매가)?\s*:?\s*$")
 
 SOLD_OUT = re.compile(
     r"\b(sold out|out of stock|currently unavailable|notify me)\b|품절|재입고\s*알림|판매\s*종료",
@@ -103,16 +106,20 @@ def schema_number(value: object) -> float | None:
 
 
 def find_prices(text: str, struck: bool = False) -> list[Price]:
-    found: list[tuple[int, int, float, str]] = []
+    found: list[tuple[int, int, float, str, bool]] = []
 
     def add(m: re.Match[str], amount: float | None, currency: str) -> None:
-        if amount is None or any(m.start() < e and s < m.end() for s, e, _, _ in found):
+        # "3원색" means three primary colours. Nothing costs less than 10 won.
+        if amount is None or (currency == "KRW" and amount < 10) or any(
+            m.start() < e and s < m.end() for s, e, *_ in found
+        ):
             return
         if NOT_PRICE_BEFORE.search(text[max(0, m.start() - 18) : m.start()]):
             return
         if NOT_PRICE_AFTER.search(text[m.end() : m.end() + 14]):
             return
-        found.append((m.start(), m.end(), amount, currency))
+        old = struck or bool(OLD_LABEL.search(text[max(0, m.start() - 18) : m.start()]))
+        found.append((m.start(), m.end(), amount, currency, old))
 
     for m in MAN.finditer(text):
         amount = float(m[1]) * 10_000
@@ -127,7 +134,7 @@ def find_prices(text: str, struck: bool = False) -> list[Price]:
         add(m, parse_number(m[2]), CURRENCY.get(m[1], m[1]))
     for m in AFTER.finditer(text):
         add(m, parse_number(m[1]), CURRENCY.get(m[2], m[2]))
-    return [Price(a, c, text[s:e], struck) for s, e, a, c in sorted(found)]
+    return [Price(a, c, text[s:e], old) for s, e, a, c, old in sorted(found)]
 
 
 def _hidden(el: lxml.html.HtmlElement) -> bool:
@@ -169,6 +176,9 @@ def read_visible(html: str) -> VisiblePage:
             state["related"] = True
         if el.tag == "a":
             page.links += 1
+        # Menus often hold a cart link or a promotion, which say nothing about this page.
+        menu = el.tag == "nav" or (el.tag == "header" and el.find(".//h1") is None)
+        before, state["related"] = state["related"], state["related"] or menu
         if el.tag == "input" and el.get("type") in ("submit", "button"):
             push(el.get("value"), struck)
         if el.tag not in INLINE:
@@ -179,6 +189,8 @@ def read_visible(html: str) -> VisiblePage:
             push(child.tail, struck)
         if el.tag not in INLINE:
             runs.append(("\n", struck, state["related"]))
+        if menu:
+            state["related"] = before
 
     body = doc.find("body")
     visit(body if body is not None else doc, False)

@@ -51,12 +51,13 @@ class Fetcher:
     too_many: int = 0
     _pause: int = 0  # extra wait before the next request, asked for by the site
     _robots: dict[str, Robots] = field(default_factory=dict)
+    _silent: set[str] = field(default_factory=set)  # sites that did not answer at all
     _last: dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.client = self.client or httpx.Client(
             headers={"User-Agent": USER_AGENT, "Accept-Language": "en,ko;q=0.8"},
-            timeout=self.timeout, follow_redirects=True,
+            timeout=httpx.Timeout(self.timeout, connect=10), follow_redirects=True,
         )
 
     def close(self) -> None:
@@ -104,11 +105,24 @@ class Fetcher:
                 elif response.status_code >= 500:
                     robots.disallow_all = True  # the site is struggling, so stay away
             except FetchError:
-                pass
+                self._silent.add(root)
             if robots.crawl_delay:
                 self.delay = max(self.delay, min(robots.crawl_delay, 30))
             self._robots[root] = robots
         return self._robots[root]
+
+    def reach(self, url: str) -> str:
+        """Add or drop "www." when only the other form of the address answers."""
+        parts = urlsplit(url)
+        self.robots(url)
+        if f"{parts.scheme}://{parts.netloc}" not in self._silent:
+            return url
+        host = parts.netloc
+        other = parts._replace(
+            netloc=host.removeprefix("www.") if host.startswith("www.") else "www." + host)
+        self.robots(other.geturl())
+        silent = f"{other.scheme}://{other.netloc}" in self._silent
+        return url if silent else other.geturl()
 
     def allowed(self, url: str) -> bool:
         return self.robots(url).allowed(url)
