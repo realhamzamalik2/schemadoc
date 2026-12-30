@@ -55,6 +55,8 @@ SOLD_OUT = re.compile(
 BUYABLE = re.compile(
     r"\b(add to (cart|bag|basket)|buy now)\b|장바구니|바로\s*구매|구매하기", re.I
 )
+# Windows that open later, with texts such as "added to your cart".
+POPUP = re.compile(r"(^|[-_ ])(pop|popup|modal|dialog|action-sheet|toast)([-_ ]|$)", re.I)
 IN_STOCK = re.compile(r"\bin stock\b|재고\s*있음|당일\s*발송", re.I)
 
 
@@ -153,6 +155,18 @@ def _hidden(el: lxml.html.HtmlElement) -> bool:
 INLINE = {"span", "b", "strong", "em", "i", "small", "a", "sup", "sub", "font", "bdi", "mark"}
 
 
+def _buy_button(el: lxml.html.HtmlElement) -> bool:
+    """A button or link to buy this product. A link to the cart itself does not count."""
+    is_button = el.tag in ("button", "input", "a") or el.get("role") == "button" or (
+        re.search(r"btn|button", el.get("class") or "", re.I))
+    if not is_button:
+        return False
+    words = (el.get("value") if el.tag == "input" else el.text_content()) or ""
+    words = re.sub(r"\s+", " ", words).strip()
+    to_cart = re.search(r"/(cart|basket)\b(?!.*\badd)", el.get("href") or "", re.I)
+    return len(words) <= 60 and bool(BUYABLE.search(words)) and not to_cart
+
+
 def read_visible(html: str) -> VisiblePage:
     doc = parse_html(html)
     page = VisiblePage(title=(doc.findtext(".//title") or "").strip())
@@ -181,8 +195,13 @@ def read_visible(html: str) -> VisiblePage:
         if el.tag == "a":
             page.links += 1
         # Menus often hold a cart link or a promotion, which say nothing about this page.
-        menu = el.tag == "nav" or (el.tag == "header" and el.find(".//h1") is None)
+        menu = el.tag in ("nav", "dialog") or (
+            (el.tag == "header" or POPUP.search(el.get("class") or ""))
+            and el.tag != "body" and el.find(".//h1") is None
+        )
         before, state["related"] = state["related"], state["related"] or menu
+        if not state["related"] and not page.buyable:
+            page.buyable = _buy_button(el)
         if el.tag == "input" and el.get("type") in ("submit", "button"):
             push(el.get("value"), struck)
         if el.tag not in INLINE:
@@ -220,8 +239,7 @@ def read_visible(html: str) -> VisiblePage:
         page.prices = page.prices[early:] + page.prices[:early]
     page.all_price_count = sum(len(find_prices(line)) for line in page.text.split("\n"))
 
-    sold, buy = bool(SOLD_OUT.search(page.main_text)), bool(BUYABLE.search(page.main_text))
-    page.buyable = buy
+    sold, buy = bool(SOLD_OUT.search(page.main_text)), page.buyable
     if sold and not buy:
         page.availability = "OutOfStock"
     elif (buy or IN_STOCK.search(page.main_text)) and not sold:

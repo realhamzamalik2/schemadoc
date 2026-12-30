@@ -66,3 +66,17 @@ def test_parts_that_react_sends_late_are_read_in_place():
 
 def test_three_primary_colours_is_not_a_price():
     assert find_prices("정밀 컬러 기술로 3원색") == []
+
+
+@pytest.mark.parametrize(("html", "buyable"), [
+    ("<button>구매하기</button>", True),
+    ('<a href="#none" onclick="buy()">장바구니</a>', True),
+    ('<div class="btn_buy">바로구매</div>', True),
+    ('<input type="submit" value="Add to cart">', True),
+    ('<a href="/shop/cart/index"><em>장바구니</em></a>', False),
+    ("<p>최종 금액은 장바구니에서 확인이 가능합니다.</p>", False),
+    ('<article class="action-sheet cart-action"><button>장바구니에 담았습니다</button></article>',
+     False),
+])
+def test_only_a_real_buy_button_counts(html, buyable):
+    assert read_visible(f"<h1>세탁기</h1>{html}").buyable is buyable

@@ -16,12 +16,13 @@ MANY = 10  # more distinct names than this in one place means it is a slot, not 
 PRODUCT_URL = re.compile(r"/(products?|goods|item|dp|p|shop/detail)(/|$|_view|\.)", re.I)
 CATEGORY_URL = re.compile(r"/(cat|categor(y|ies)|collections?|c|list|goods_list)(/|$|\.)", re.I)
 CATEGORY_WORD = re.compile(r"/(cat|categor(y|ies)|collections)(/|$)", re.I)
-ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
+ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|story|stories|magazine|posts?)(/|$)", re.I)
 LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
 GALLERY_URL = re.compile(r"/(gallery|galleries|inspirations?|lookbooks?|rooms)/", re.I)
 HOME_PATH = re.compile(r"/((?!tv|pc)[a-z]{2}([-/][a-zA-Z]{2})?/?)?((index|home|main)(\.\w+)?/?)?")
 # Such as fq18fn9be2 or 75qned65-wa, but not a random id made of 0-9 and a-f.
-MODEL_NUMBER = re.compile(r"(?=[a-z]*\d)(?=\d*[a-z])(?=[^-]*[g-z])[a-z0-9]{5,}(-[a-z0-9]+)*", re.I)
+MODEL_NUMBER = re.compile(
+    r"(?=[a-z]*\d)(?=\d*[a-z])(?=[^-_]*[g-z])[a-z0-9]{5,}([-_]+[a-z0-9]+){0,2}[-_]*", re.I)
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
 
 

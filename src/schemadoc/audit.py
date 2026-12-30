@@ -50,7 +50,7 @@ def _page_issues(blocks: list[Block], view: VisiblePage, page_type: str) -> list
 
 
 def analyse_html(html: str, url: str, rendered_html: str | None = None,
-                 has_pages_below: bool = False) -> PageResult:
+                 folders: frozenset[str] = frozenset()) -> PageResult:
     """Check one page. Pass `rendered_html` to compare before and after JavaScript."""
     raw_blocks, raw_view = extract_blocks(html, url), read_visible(html)
     js_blocks = extract_blocks(rendered_html, url) if rendered_html else None
@@ -59,7 +59,8 @@ def analyse_html(html: str, url: str, rendered_html: str | None = None,
     final_html = rendered_html or html
     blocks = js_blocks if js_blocks is not None else raw_blocks
     view = js_view or raw_view
-    page_type, reason = classify(url, final_html, view, has_pages_below)
+    page_type, reason = classify(
+        url, final_html, view, urlsplit(url).path.rstrip("/") in folders)
 
     issues = _page_issues(blocks, view, page_type)
     if js_blocks is not None and js_view is not None:
@@ -99,7 +100,7 @@ def _address(url: str) -> tuple[str, str, str]:
 
 
 def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None,
-               has_pages_below: bool = False) -> PageResult:
+               folders: frozenset[str] = frozenset()) -> PageResult:
     entered, url = url, fetcher.reach(url)
     try:
         page = fetcher.page(url)
@@ -113,7 +114,7 @@ def check_page(url: str, fetcher: Fetcher, renderer: Renderer | None = None,
         except FetchError as exc:
             render_error = str(exc)
     try:
-        result = analyse_html(page.html, page.url, rendered, has_pages_below)
+        result = analyse_html(page.html, page.url, rendered, folders)
     except Exception as exc:  # one strange page must not stop the check of a whole website
         return PageResult(url=url, status=0,
                           error=f"The page code could not be read ({type(exc).__name__})")
@@ -164,6 +165,7 @@ def check_site(
     for url, pattern in patterns.items():
         members[pattern].append(url)
     below = Counter(urlsplit(u).path.rstrip("/").rsplit("/", 1)[0] for u in urls)
+    folders = frozenset(path for path, count in below.items() if path and count >= 5)
     rng = random.Random(seed)
     queues = {}
     for pattern, group in members.items():
@@ -198,8 +200,7 @@ def check_site(
             use_js = renderer if len(usable) < render_per_group else None
             slower = " (going slower, as the site asked)" if fetcher.too_many else ""
             say(f"Checking {urlsplit(url).path or '/'}{slower}", opened, max_pages)
-            got.append(check_page(url, fetcher, use_js,
-                                  below[urlsplit(url).path.rstrip("/")] >= 5))
+            got.append(check_page(url, fetcher, use_js, folders))
             opened += 1
     finally:
         if renderer:

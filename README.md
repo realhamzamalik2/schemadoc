@@ -64,7 +64,7 @@ flowchart LR
 |---|---|
 | Demo shop: 240 products, 12 kinds of planted mistake, 160 expected findings | 160 found, 0 false alarms |
 | Demo shop map | 56 of 316 pages opened |
-| 12 real public pages from 8 sites | 0 schema errors reported |
+| IKEA Korea, 30 of 25,223 pages (version 0.1.3) | visible price read on 13 of 13 product pages, all equal to the schema price |
 
 The demo was written by the author of the checks, so its score shows that the rules work as
 designed. It is not an accuracy figure for real websites.

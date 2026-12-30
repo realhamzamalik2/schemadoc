@@ -257,8 +257,11 @@ def test_many_product_shelves_are_one_group():
 def test_model_numbers_and_shelves():
     body = "<h1>Air conditioner</h1><p>399,000원</p><button>구매하기</button>"
     assert analyse_html(body, "https://a.b/business/tvs").page_type == "product"
-    assert analyse_html(body, "https://a.b/business/tvs", None, True).page_type == "category"
+    assert analyse_html(body, "https://a.b/business/tvs", None,
+                        frozenset({"/business/tvs"})).page_type == "category"
     plain = "<article><h1>Air conditioner</h1></article>"
     assert analyse_html(plain, "https://a.b/business/ac/fq18fn9be2").page_type == "product"
     assert analyse_html(plain, "https://a.b/story/life/clothing-tips-043").page_type != "product"
+    assert analyse_html(plain, "https://a.b/business/tvs/m875skv282s__").page_type == "product"
+    assert analyse_html(body, "https://a.b/story/tower2-ac-function-guide").page_type != "product"
     assert analyse_html(plain, "https://a.b/story/8e55cc31ab").page_type != "product"
