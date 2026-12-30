@@ -14,10 +14,11 @@ from .visible import VisiblePage
 ID_LIKE = re.compile(r"^(\d+|[0-9a-f]{8,}|.*\d{4,}.*|[A-Z0-9_-]{8,})(\.\w{2,5})?$")
 MANY = 10  # more distinct names than this in one place means it is a slot, not a section
 PRODUCT_URL = re.compile(r"/(products?|goods|item|dp|p|shop/detail)(/|$|_view|\.)", re.I)
-CATEGORY_URL = re.compile(r"/(categor(y|ies)|collections?|c|list|goods_list)(/|$|\.)", re.I)
-CATEGORY_WORD = re.compile(r"/(categor(y|ies)|collections)(/|$)", re.I)
+CATEGORY_URL = re.compile(r"/(cat|categor(y|ies)|collections?|c|list|goods_list)(/|$|\.)", re.I)
+CATEGORY_WORD = re.compile(r"/(cat|categor(y|ies)|collections)(/|$)", re.I)
 ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
 LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
+GALLERY_URL = re.compile(r"/(gallery|galleries|inspirations?|lookbooks?|rooms)/", re.I)
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
 
 
@@ -147,6 +148,8 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
         add("article", 2, "article URL")
         if not PRODUCT_URL.search(path):
             add("product", -3, "article URL")  # posts often show a product to buy
+    if GALLERY_URL.search(path) and not PRODUCT_URL.search(path):
+        add("product", -3, "gallery URL")  # room photos often link to products to buy
     if _asks_questions(doc):
         add("faq", 3, "list of questions")
     if FAQ_URL.search(path):

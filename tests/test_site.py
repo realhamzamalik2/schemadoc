@@ -148,6 +148,9 @@ def test_article_that_sells_something_is_an_article():
     assert analyse_html(body, "https://a.b/blogs/news/shoe").page_type == "article"
     assert analyse_html(body, "https://a.b/products/shoe").page_type == "product"
     assert analyse_html("<h1>Men</h1>", "https://a.b/collections/men").page_type == "category"
+    assert analyse_html("<h1>Sinks</h1>", "https://a.b/kr/cat/sinks-1/").page_type == "category"
+    room = "<h1>A small kitchen</h1><p>$98.00</p><button>Add to cart</button>"
+    assert analyse_html(room, "https://a.b/rooms/kitchen/gallery/small").page_type != "product"
 
 
 def _site(answer):
@@ -214,3 +217,10 @@ def test_a_folder_limits_the_check():
     # One page is not a folder, so the whole website is checked.
     result = check_site("https://x.example/kr/ko/prod/1", _site(answer))
     assert any("whole website" in n for n in result.notes)
+
+
+def test_groups_that_were_not_opened_are_folded(site):
+    group = site.groups[0].model_copy(update={"checked": 0, "coverage": [], "pattern": "/shut/*"})
+    page = site_html(site.model_copy(update={"groups": [*site.groups, group]}))
+    assert "1 more address group(s)" in page and page.index("/shut/*") > page.index("</table>")
+    assert "more address group(s)" not in site_html(site)
