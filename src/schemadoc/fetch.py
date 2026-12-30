@@ -54,6 +54,7 @@ class Fetcher:
     client: httpx.Client | None = None
     refused: bool = False  # the site kept answering "too many requests"
     too_many: int = 0
+    stopped: Callable[[], bool] = lambda: False  # asked often, so a slow site can be left
     _pause: int = 0  # extra wait before the next request, asked for by the site
     _robots: dict[str, Robots] = field(default_factory=dict)
     _entered: set[str] = field(default_factory=set)  # hosts the person asked for
@@ -81,8 +82,11 @@ class Fetcher:
         host = urlsplit(url).netloc
         wait = self._last.get(host, 0) + max(self.delay, self._pause) - time.monotonic()
         self._pause = 0
-        if wait > 0:
-            time.sleep(wait)
+        until = time.monotonic() + wait
+        while (left := until - time.monotonic()) > 0 and not self.stopped():
+            time.sleep(min(left, 0.3))
+        if self.stopped():
+            raise FetchError("Stopped")
         try:
             with self.client.stream("GET", url) as response:
                 body, started = bytearray(), time.monotonic()
@@ -90,6 +94,8 @@ class Fetcher:
                     body += chunk
                     if len(body) > limit:
                         raise FetchError(f"Larger than {limit // 1_000_000} MB, skipped")
+                    if self.stopped():
+                        raise FetchError("Stopped")
                     if time.monotonic() - started > PAGE_SECONDS:
                         raise FetchError("The website took too long to answer.")
                 self._slow_down(response)

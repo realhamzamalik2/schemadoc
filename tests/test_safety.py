@@ -2,7 +2,9 @@
 
 import gzip
 import json
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
@@ -208,3 +210,33 @@ def test_stop_button_frees_the_next_check(monkeypatch):
     assert web.RUNNING.acquire(timeout=5)
     web.RUNNING.release()
     assert client.get(job + "/status").json()["error"] == "You stopped this check."
+
+
+def test_stop_leaves_a_slow_page(monkeypatch):
+    class Slow(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            try:
+                for _ in range(200):
+                    self.wfile.write(b"x")
+                    time.sleep(0.05)
+            except OSError:
+                pass
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Slow)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    client = TestClient(web.app)
+    job = client.post("/start", data={"url": f"http://127.0.0.1:{server.server_port}/",
+                                      "mode": "page"}, follow_redirects=False).headers["location"]
+    time.sleep(0.3)
+    client.post(job + "/stop")
+    assert web.RUNNING.acquire(timeout=3)  # the next check does not have to wait for the page
+    web.RUNNING.release()
+    assert client.get(job + "/status").json()["error"] == "You stopped this check."
+    server.shutdown()
+    server.server_close()

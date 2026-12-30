@@ -102,7 +102,7 @@ def _work(job: Job, mode: str, url: str, max_pages: int, render: bool) -> None:
                 job.text = "Opening the page"
                 renderer = Renderer() if render else None
                 try:
-                    result = check_page(url, Fetcher(), renderer)
+                    result = check_page(url, Fetcher(stopped=lambda: job.stopped), renderer)
                 finally:
                     if renderer:
                         renderer.close()
@@ -116,12 +116,15 @@ def _work(job: Job, mode: str, url: str, max_pages: int, render: bool) -> None:
                     with demo_shop() as root:
                         job.result = check_site(root, Fetcher(delay=0), **extra)
                 else:
-                    job.result = check_site(url, Fetcher(), **extra)
+                    job.result = check_site(url, Fetcher(stopped=lambda: job.stopped),
+                                            **extra)
         except FetchError as exc:
             job.error = str(exc)
         except Exception as exc:  # show it instead of leaving the progress bar stuck
             job.error = f"Something went wrong: {type(exc).__name__}: {exc}"
     finally:
+        if job.stopped:  # whatever came after the click no longer matters
+            job.result, job.error = None, STOPPED
         RUNNING.release()
 
 
