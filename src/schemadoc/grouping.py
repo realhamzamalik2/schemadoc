@@ -19,7 +19,9 @@ CATEGORY_WORD = re.compile(r"/(cat|categor(y|ies)|collections)(/|$)", re.I)
 ARTICLE_URL = re.compile(r"/(blog|news|articles?|journal|stories|magazine|posts?)(/|$)", re.I)
 LANGUAGE = re.compile(r"^[a-z]{2}(-[A-Za-z]{2,4})?$")
 GALLERY_URL = re.compile(r"/(gallery|galleries|inspirations?|lookbooks?|rooms)/", re.I)
-HOME_PATH = re.compile(r"/([a-z]{2}([-/][a-zA-Z]{2})?/?)?((index|home|main)(\.\w+)?/?)?")
+HOME_PATH = re.compile(r"/((?!tv|pc)[a-z]{2}([-/][a-zA-Z]{2})?/?)?((index|home|main)(\.\w+)?/?)?")
+# Such as fq18fn9be2 or 75qned65-wa, but not a random id made of 0-9 and a-f.
+MODEL_NUMBER = re.compile(r"(?=[a-z]*\d)(?=\d*[a-z])(?=[^-]*[g-z])[a-z0-9]{5,}(-[a-z0-9]+)*", re.I)
 FAQ_URL = re.compile(r"/(faq|help|support)(/|$|s\b)", re.I)
 
 
@@ -115,7 +117,9 @@ def _asks_questions(doc: lxml.html.HtmlElement) -> bool:
     return questions >= 3 and questions >= others
 
 
-def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
+def classify(
+    url: str, html: str, view: VisiblePage, has_pages_below: bool = False
+) -> tuple[str, str]:
     """Page type and the reason. Schema is not used, so missing schema can still be reported."""
     parts = urlsplit(url)
     path = parts.path or "/"
@@ -140,7 +144,8 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
         add("product", 2, "one main price")
     if og.get("og:type", "").startswith("product") or "product:price:amount" in og:
         add("product", 2, "Open Graph says product")
-    if not prices and not PRODUCT_URL.search(path):
+    model = view.h1 and MODEL_NUMBER.fullmatch(path.rstrip("/").rsplit("/", 1)[-1])
+    if not prices and not model and not PRODUCT_URL.search(path):
         add("product", -3, "no price")
     if PRODUCT_URL.search(path):
         add("product", 2, "product URL")
@@ -151,6 +156,11 @@ def classify(url: str, html: str, view: VisiblePage) -> tuple[str, str]:
     if CATEGORY_URL.search(path):
         # Shops that load their lists with JavaScript show no cards, only this clear address.
         add("category", 3 if CATEGORY_WORD.search(path) else 2, "category URL")
+    if model:
+        add("product", 3, "model number in URL")
+    if has_pages_below and score["product"] >= 3:
+        add("product", -3, "pages below it")
+        add("category", 3, "sells things and has pages below it")
     if doc.find(".//article") is not None:
         add("article", 1, "article tag")
     if og.get("og:type") == "article":

@@ -22,8 +22,12 @@ RELATED = re.compile(
     re.I,
 )
 
-NUM = r"\d{1,3}(?:[.,\s\u00a0]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
-MAN = re.compile(r"(\d+(?:\.\d+)?)\s*만\s*(?:(\d{1,3}(?:,\d{3})|\d{1,4})|(\d)\s*천)?\s*원")
+# Every repeat has a limit, so a page full of digits cannot keep the tool busy for minutes.
+NUM = (r"(?<!\d)(?:\d{1,3}(?:[.,\s\u00a0]\d{3}){1,4}(?:[.,]\d{1,2})?|"
+       r"\d{1,12}(?:[.,]\d{1,2})?)")
+MAN = re.compile(
+    r"(?<!\d)(\d{1,6}(?:\.\d{1,2})?)\s*만\s*(?:(\d{1,3}(?:,\d{3})|\d{1,4})|(\d)\s*천)?\s*원"
+)
 WON = re.compile(rf"({NUM})\s*원")
 BEFORE = re.compile(rf"(US\$|\$|€|£|₩|¥|₹|\b(?:USD|EUR|GBP|KRW|JPY)\b)\s?({NUM})")
 AFTER = re.compile(rf"({NUM})\s?(€|£|\b(?:USD|EUR|GBP|KRW|JPY)\b)")

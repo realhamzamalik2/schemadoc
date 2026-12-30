@@ -13,6 +13,7 @@ from extruct.w3cmicrodata import MicrodataExtractor
 
 from .models import Block
 
+MAX_DEPTH = 60  # real schema is rarely deeper than 8
 SCHEMA_PREFIXES = ("https://schema.org/", "http://schema.org/", "schema:")
 
 
@@ -183,6 +184,16 @@ def _place_streamed(doc: lxml.html.HtmlElement) -> None:
             place.addprevious(div)
 
 
+def _too_deep(data: Any) -> bool:
+    layer = [data]
+    for _ in range(MAX_DEPTH):
+        layer = [v for x in layer if isinstance(x, dict | list)
+                 for v in (x.values() if isinstance(x, dict) else x)]
+        if not layer:
+            return False
+    return True
+
+
 def extract_blocks(html: str, url: str = "https://example.com/") -> list[Block]:
     doc = parse_html(html)
     blocks: list[Block] = []
@@ -195,6 +206,12 @@ def extract_blocks(html: str, url: str = "https://example.com/") -> list[Block]:
         raw = (script.text or "").strip()
         try:
             data = json.loads(raw, strict=False)
+            if _too_deep(data):
+                raise RecursionError
+        except RecursionError:
+            blocks.append(Block(syntax="json-ld", index=i, line=script.sourceline,
+                                error=f"Nested more than {MAX_DEPTH} levels deep, so not read"))
+            continue
         except json.JSONDecodeError as exc:
             line = (script.sourceline or 1) + exc.lineno - 1
             error = f"{exc.msg} (line {exc.lineno}, column {exc.colno} of the block)"

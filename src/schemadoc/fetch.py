@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import gzip
 import io
+import ipaddress
 import re
+import socket
 import time
 from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import lru_cache
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -27,6 +30,7 @@ MAX_SITEMAPS = 50
 MAX_URLS = 200_000
 SITEMAP_BYTES = 50_000_000  # the limit in the sitemap standard
 SITEMAP_SECONDS = 60
+PAGE_SECONDS = 60  # a page that is still arriving after this is skipped
 SKIP_EXT = re.compile(
     r"\.(jpe?g|png|gif|webp|svg|pdf|zip|mp4|css|js|xml|ico|woff2?|md|txt|json)$", re.I)
 
@@ -51,17 +55,26 @@ class Fetcher:
     too_many: int = 0
     _pause: int = 0  # extra wait before the next request, asked for by the site
     _robots: dict[str, Robots] = field(default_factory=dict)
+    _entered: set[str] = field(default_factory=set)  # hosts the person asked for
     _silent: set[str] = field(default_factory=set)  # sites that did not answer at all
     _last: dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.client = self.client or httpx.Client(
             headers={"User-Agent": USER_AGENT, "Accept-Language": "en,ko;q=0.8"},
+            event_hooks={"request": [self._guard]},
             timeout=httpx.Timeout(self.timeout, connect=10), follow_redirects=True,
         )
 
     def close(self) -> None:
         self.client.close()
+
+    def _guard(self, request: httpx.Request) -> None:
+        """A public website must not send this tool to a device on the home or office network."""
+        host = request.url.host
+        if host not in self._entered and is_private(host):
+            raise FetchError("The website points to a private network address, so it was not "
+                             "opened")
 
     def _get(self, url: str, limit: int = MAX_BYTES) -> tuple[httpx.Response, bytes]:
         host = urlsplit(url).netloc
@@ -71,15 +84,19 @@ class Fetcher:
             time.sleep(wait)
         try:
             with self.client.stream("GET", url) as response:
-                body = bytearray()
+                body, started = bytearray(), time.monotonic()
                 for chunk in response.iter_bytes():
                     body += chunk
                     if len(body) > limit:
                         raise FetchError(f"Larger than {limit // 1_000_000} MB, skipped")
+                    if time.monotonic() - started > PAGE_SECONDS:
+                        raise FetchError("The website took too long to answer.")
                 self._slow_down(response)
                 return response, bytes(body)
         except httpx.HTTPError as exc:
             raise FetchError(_plain(exc)) from exc
+        except (httpx.InvalidURL, ValueError) as exc:
+            raise FetchError("This is not a valid website address.") from exc
         finally:
             self._last[host] = time.monotonic()
 
@@ -114,6 +131,7 @@ class Fetcher:
     def reach(self, url: str) -> str:
         """Add or drop "www." when only the other form of the address answers."""
         parts = urlsplit(url)
+        self._entered.add(parts.hostname or "")
         self.robots(url)
         if f"{parts.scheme}://{parts.netloc}" not in self._silent:
             return url
@@ -180,7 +198,7 @@ class Fetcher:
                 continue
             if response.status_code != 200:
                 continue
-            children, pages = read_sitemap(body)
+            children, pages = ([u for u in found if _readable(u)] for found in read_sitemap(body))
             queue.extend(children)
             # Large sites name their files by country, so read the ones for this folder first,
             # and leave out the others once these have listed pages.
@@ -231,12 +249,58 @@ class Fetcher:
             except FetchError:
                 continue
             for a in parse_html(page.html).iter("a"):
-                target = urljoin(page.url, a.get("href") or "").split("#")[0]
+                try:
+                    target = urljoin(page.url, a.get("href") or "").split("#")[0]
+                except ValueError:
+                    continue  # a broken link, such as http://[
                 path = urlsplit(target).path
                 if target not in known and same_site(target, start) and not SKIP_EXT.search(path):
                     known[target] = None
                     queue.append(target)
         return list(known)
+
+
+def clean_address(text: str) -> str:
+    """Turn what a person typed into a web address, or say what is wrong with it."""
+    url = text.strip()
+    if "://" not in url:
+        url = "https://" + url
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").encode("idna").decode()
+        parts.port  # noqa: B018  (raises ValueError for a bad port)
+    except (ValueError, UnicodeError):
+        host = ""
+    if len(url) > 2000 or not re.fullmatch(r"[A-Za-z0-9._-]+|[0-9a-fA-F:]+", host) or (
+        parts.scheme not in ("http", "https")
+    ):
+        raise FetchError("Please enter a website address, such as example.com")
+    if parts.username or parts.password:
+        raise FetchError("Please leave the user name and password out of the address")
+    return url
+
+
+@lru_cache(maxsize=2000)
+def is_private(host: str) -> bool:
+    """True for this computer and for addresses inside a home or office network."""
+    try:
+        found = {ipaddress.ip_address(host.strip("[]").split("%")[0])}
+    except ValueError:
+        if host.lower().rstrip(".").endswith("localhost"):
+            return True
+        try:
+            found = {ipaddress.ip_address(x[4][0].split("%")[0])
+                     for x in socket.getaddrinfo(host, None)}
+        except (OSError, ValueError):
+            return False  # it cannot be opened either
+    return any(not ip.is_global for ip in found)
+
+
+def _readable(url: str) -> bool:
+    try:
+        return bool(urlsplit(url).hostname)
+    except ValueError:
+        return False
 
 
 def _plain(exc: httpx.HTTPError) -> str:

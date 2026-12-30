@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .audit import check_page, check_site
 from .demo import demo_shop
-from .fetch import Fetcher, FetchError
+from .fetch import Fetcher, FetchError, clean_address
 from .models import PageResult, SiteResult
 from .render import Renderer
 from .report import save
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "check":
             fetcher = Fetcher(delay=args.delay)
             renderer = Renderer() if args.render else None
-            url = args.url if "://" in args.url else "https://" + args.url
+            url = clean_address(args.url)
             try:
                 result: PageResult | SiteResult = check_page(url, fetcher, renderer)
             finally:
@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
                 with demo_shop() as root:
                     result = run(root, 0)
             else:
-                result = run(args.url, args.delay)
+                result = run(clean_address(args.url), args.delay)
             print(file=sys.stderr)
             print_site(result)
             failed = not result.pages_checked

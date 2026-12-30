@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block body %}
 <h1>Checking {{ job.title }}</h1><div class="box"><p id="t" role="status">{{ job.text }}</p><div class="bar"><i id="b" style="width:0"></i></div><p><a href="/">Back</a></p></div>
 <script>
-const go=async()=>{const s=await(await fetch('/job/{{ job_id }}/status')).json();
+const go=async()=>{let s;try{s=await(await fetch('/job/{{ job_id }}/status')).json()}catch{s={error:'SchemaDoc is not running any more. Start it again.'}}
 if(s.ready)return location.reload();const t=document.getElementById('t');
 if(s.error){t.textContent=s.error;t.className='tag error';t.style.whiteSpace='normal';return}
 t.textContent=s.text+(s.total?` (${s.done} pages opened, limit ${s.total})`:'');document.getElementById('b').style.width=(s.total?100*s.done/s.total:0)+'%';setTimeout(go,500)};go();

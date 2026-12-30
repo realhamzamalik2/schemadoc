@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from .fetch import USER_AGENT, FetchError
+from urllib.parse import urlsplit
+
+from .fetch import USER_AGENT, FetchError, is_private
 
 
 class Renderer:
@@ -28,14 +30,19 @@ class Renderer:
             self._pw.stop()
             raise FetchError(f"Could not start a browser: {failure}")
         self._context = self._browser.new_context(user_agent=USER_AGENT)
-        self._context.route(
-            "**/*",
-            lambda route: route.abort()
-            if route.request.resource_type in ("image", "font", "media")
-            else route.continue_(),
-        )
+        self._public = False
+        self._context.route("**/*", self._filter)
+
+    def _filter(self, route) -> None:
+        """Skip heavy files, and keep public pages away from devices on the home network."""
+        heavy = route.request.resource_type in ("image", "font", "media")
+        if heavy or (self._public and is_private(urlsplit(route.request.url).hostname or "")):
+            route.abort()
+        else:
+            route.continue_()
 
     def html(self, url: str) -> str:
+        self._public = not is_private(urlsplit(url).hostname or "")
         page = self._context.new_page()
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=25_000)

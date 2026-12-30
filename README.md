@@ -84,6 +84,13 @@ Follows robots.txt (RFC 9309 matching), names itself as `SchemaDocBot`, waits on
 requests and stops at the page limit. It waits longer when a site answers "too many requests", and
 stops after five such answers.
 
+## Safety
+
+The web interface listens on this computer only, and refuses requests sent by other websites. A
+public website cannot redirect the tool to a private network address. Page content is always shown
+as text, and spreadsheet formulas are disabled in CSV files. There is no database. `tests/test_safety.py`
+covers hostile addresses, broken schema, very large numbers and strange sitemaps.
+
 ## Inspired by
 
 [schemanator](https://github.com/headwalluk/schemanator) (site-wide consistency),
@@ -95,7 +102,7 @@ levels, a JavaScript comparison, re-checked fixes and Korean shop pages in one f
 ## Development
 
 ```
-pip install -e ".[dev]"
+pip install -e ".[dev,render]"
 ruff check . && pytest
 ```
 

@@ -6,22 +6,66 @@ import threading
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from typing import Literal
 
-from fastapi import FastAPI, Form, HTTPException
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from .audit import check_page, check_site
 from .demo import demo_shop
-from .fetch import Fetcher, FetchError
+from .fetch import Fetcher, FetchError, clean_address
 from .models import PageResult, SiteResult
 from .render import Renderer
 from .report import env, issues_csv, page_html, site_html
 
-app = FastAPI(title="SchemaDoc", docs_url=None, redoc_url=None)
-# Other websites open in the same browser must not be able to use this tool.
+app = FastAPI(title="SchemaDoc", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+HEADERS = {
+    # The page needs nothing from the internet, so the browser may not load anything from it.
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src "
+    "'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'self'; "
+    "frame-ancestors 'none'; base-uri 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",  # "no-referrer" would hide who sent our own form
+    "Cache-Control": "no-store",
+}
+
+
+@app.middleware("http")
+async def protect(request: Request, call_next) -> Response:
+    """Other websites open in the same browser must not be able to start a check."""
+    origin = request.headers.get("origin")
+    own = f"http://{request.headers.get('host')}"
+    if request.method == "POST" and (
+        (origin is not None and origin != own)
+        or request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none")
+    ):
+        return HTMLResponse("This request came from another website.", 403, headers=HEADERS)
+    response = await call_next(request)
+    response.headers.update(HEADERS)
+    return response
+
+
+def _message(text: str, status: int, url: str = "") -> HTMLResponse:
+    body = env.get_template("home.html").render(live="", error=text, url=url[:300])
+    return HTMLResponse(body, status)
+
+
+@app.exception_handler(AnyHTTPException)
+def http_error(request: Request, exc: AnyHTTPException) -> Response:
+    if request.url.path.endswith("/status"):
+        return JSONResponse({"error": exc.detail}, exc.status_code)
+    known = {404: "This page does not exist.", 405: "This page does not exist."}
+    text = exc.detail if isinstance(exc, HTTPException) else known.get(exc.status_code, exc.detail)
+    return _message(text, exc.status_code)
+
+
+@app.exception_handler(RequestValidationError)
+def form_error(request: Request, exc: RequestValidationError) -> Response:
+    return _message("The page limit must be a number from 1 to 500.", 400)
 
 
 @dataclass
@@ -78,19 +122,19 @@ def home() -> str:
 
 @app.post("/start")
 def start(
-    mode: str = Form("site"), url: str = Form(""), max_pages: int = Form(100),
-    render: bool = Form(False),
-) -> RedirectResponse:
-    url = url.strip()
+    mode: Literal["site", "page", "demo"] = Form("site"), url: str = Form(""),
+    max_pages: int = Form(100), render: bool = Form(False),
+) -> Response:
     if mode != "demo":
-        if "://" not in url:
-            url = "https://" + url
-        if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
-            raise HTTPException(400, "Please enter a website address")
+        try:
+            url = clean_address(url)
+        except FetchError as exc:
+            return _message(str(exc), 400, url)
     job_id = uuid.uuid4().hex[:12]
     job = JOBS[job_id] = Job(title="the demo shop" if mode == "demo" else url)
-    while len(JOBS) > 10:
-        JOBS.popitem(last=False)
+    # Forget old results, but never a check that is still running.
+    for old in [k for k, j in JOBS.items() if j.result or j.error][: max(0, len(JOBS) - 10)]:
+        del JOBS[old]
     limit = min(max(max_pages, 1), 500)
     threading.Thread(target=_work, args=(job, mode, url, limit, render), daemon=True).start()
     return RedirectResponse(f"/job/{job_id}", status_code=303)
