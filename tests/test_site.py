@@ -139,7 +139,7 @@ def test_stops_when_the_site_asks_for_fewer_requests():
     fetcher._slow_down = lambda r, slow=fetcher._slow_down: (slow(r), setattr(fetcher, "delay", 0))
     result = check_site("http://a.b", fetcher)
     assert len([c for c in calls if c not in ("/robots.txt", "/sitemap.xml",
-                                              "/sitemap_index.xml")]) <= 3
+                                              "/sitemap_index.xml")]) <= 5
     assert any("429" in n for n in result.notes)
 
 

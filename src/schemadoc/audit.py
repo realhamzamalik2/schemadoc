@@ -165,7 +165,8 @@ def check_site(
                 continue
             url = queues[pattern].pop()
             use_js = renderer if len(usable) < render_per_group else None
-            say(f"Checking {urlsplit(url).path or '/'}", opened, max_pages)
+            slower = " (going slower, as the site asked)" if fetcher.too_many else ""
+            say(f"Checking {urlsplit(url).path or '/'}{slower}", opened, max_pages)
             got.append(check_page(url, fetcher, use_js))
             opened += 1
     finally:

@@ -80,7 +80,7 @@ designed. It is not an accuracy figure for real websites.
 
 Follows robots.txt (RFC 9309 matching), names itself as `SchemaDocBot`, waits one second between
 requests and stops at the page limit. It waits longer when a site answers "too many requests", and
-stops after three such answers in a row.
+stops after five such answers.
 
 ## Inspired by
 

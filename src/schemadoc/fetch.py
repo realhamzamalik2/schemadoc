@@ -48,7 +48,8 @@ class Fetcher:
     timeout: float = 20.0
     client: httpx.Client | None = None
     refused: bool = False  # the site kept answering "too many requests"
-    _too_many: int = 0
+    too_many: int = 0
+    _pause: int = 0  # extra wait before the next request, asked for by the site
     _robots: dict[str, Robots] = field(default_factory=dict)
     _last: dict[str, float] = field(default_factory=dict)
 
@@ -63,7 +64,8 @@ class Fetcher:
 
     def _get(self, url: str, limit: int = MAX_BYTES) -> tuple[httpx.Response, bytes]:
         host = urlsplit(url).netloc
-        wait = self._last.get(host, 0) + self.delay - time.monotonic()
+        wait = self._last.get(host, 0) + max(self.delay, self._pause) - time.monotonic()
+        self._pause = 0
         if wait > 0:
             time.sleep(wait)
         try:
@@ -81,15 +83,14 @@ class Fetcher:
             self._last[host] = time.monotonic()
 
     def _slow_down(self, response: httpx.Response) -> None:
-        """Wait longer each time the site says there are too many requests, then give up."""
+        """Pause and go slower when the site says "too many requests". Give up the fifth time."""
         if response.status_code != 429:
-            self._too_many = 0
             return
-        self._too_many += 1
-        self.refused = self._too_many >= 3
+        self.too_many += 1
+        self.refused = self.too_many >= 5
+        self.delay = max(self.delay, min(self.delay * 2, 8))
         asked = response.headers.get("retry-after", "")
-        wait = int(asked) if asked.isdigit() else 0
-        self.delay = min(max(self.delay * 2, wait), 30)
+        self._pause = min(int(asked), 30) if asked.isdigit() else 0
 
     def robots(self, url: str) -> Robots:
         parts = urlsplit(url)
