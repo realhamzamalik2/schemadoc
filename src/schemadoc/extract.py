@@ -72,6 +72,11 @@ def _normalise(node: Any) -> Any:
             if key == "@type":
                 names = [short(str(t)) for t in as_list(value)]
                 out[key] = names[0] if len(names) == 1 else names
+            elif key == "@id":
+                # One node has one id. Some sites write it as a list.
+                found = next((v for v in as_list(value) if isinstance(v, str)), None)
+                if found is not None:
+                    out[key] = found
             elif key == "@context":
                 continue
             else:
@@ -101,7 +106,9 @@ def _resolve_refs(entities: list[dict[str, Any]]) -> list[dict[str, Any]]:
     def swap(value: Any) -> Any:
         if isinstance(value, list):
             return [swap(v) for v in value]
-        if isinstance(value, dict) and set(value) == {"@id"} and value["@id"] in by_id:
+        if isinstance(value, dict) and set(value) == {"@id"} and (
+            isinstance(value["@id"], str) and value["@id"] in by_id
+        ):
             return {**by_id[value["@id"]], "@ref": True}
         return value
 

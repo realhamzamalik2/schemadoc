@@ -8,6 +8,7 @@ import ipaddress
 import re
 import socket
 import time
+import zlib
 from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -178,7 +179,7 @@ class Fetcher:
         folder = parts.path.rstrip("/") + "/"
         root = f"{parts.scheme}://{parts.netloc}"
         notes: list[str] = []
-        named = self.robots(site).sitemaps
+        named = [u for u in self.robots(site).sitemaps if _readable(u)]
         queue = deque(named or [root + "/sitemap.xml", root + "/sitemap_index.xml"])
         seen: set[str] = set()
         urls: dict[str, None] = {}
@@ -340,7 +341,7 @@ def read_sitemap(body: bytes) -> tuple[list[str], list[str]]:
         try:
             with gzip.GzipFile(fileobj=io.BytesIO(body)) as gz:
                 body = gz.read(60_000_000)
-        except OSError:
+        except (OSError, EOFError, zlib.error):
             return [], []
     parser = etree.XMLParser(resolve_entities=False, no_network=True, recover=True)
     try:

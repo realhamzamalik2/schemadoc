@@ -76,19 +76,27 @@ class Job:
     total: int = 0
     result: SiteResult | PageResult | None = None
     error: str = ""
+    stopped: bool = False
 
 
 JOBS: OrderedDict[str, Job] = OrderedDict()
+STOPPED = "You stopped this check."
 RUNNING = threading.Lock()  # one check at a time, to be kind to 8 GB of memory
 
 
 def _work(job: Job, mode: str, url: str, max_pages: int, render: bool) -> None:
     def progress(text: str, done: int, total: int) -> None:
+        if job.stopped:
+            raise FetchError(STOPPED)
         job.text, job.done, job.total = text, done, total
 
-    if RUNNING.locked():
+    while not RUNNING.acquire(timeout=0.5):
+        if job.stopped:
+            return
         job.text = "Waiting for the other check to finish"
-    with RUNNING:
+    try:
+        if job.stopped:
+            return
         try:
             if mode == "page":
                 job.text = "Opening the page"
@@ -113,6 +121,8 @@ def _work(job: Job, mode: str, url: str, max_pages: int, render: bool) -> None:
             job.error = str(exc)
         except Exception as exc:  # show it instead of leaving the progress bar stuck
             job.error = f"Something went wrong: {type(exc).__name__}: {exc}"
+    finally:
+        RUNNING.release()
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -161,6 +171,14 @@ def status(job_id: str) -> JSONResponse:
     job = _job(job_id)
     return JSONResponse({"text": job.text, "done": job.done, "total": job.total,
                          "error": job.error, "ready": job.result is not None})
+
+
+@app.post("/job/{job_id}/stop")
+def stop(job_id: str) -> Response:
+    job = _job(job_id)
+    if job.result is None and not job.error:
+        job.stopped, job.error = True, STOPPED
+    return RedirectResponse(f"/job/{job_id}", status_code=303)
 
 
 @app.get("/job/{job_id}/export.{kind}")

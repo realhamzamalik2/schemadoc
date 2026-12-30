@@ -1,5 +1,6 @@
 """Hostile and broken input: from the person, from other websites, and from the pages checked."""
 
+import gzip
 import json
 import time
 
@@ -12,6 +13,7 @@ from schemadoc.audit import analyse_html, check_page, check_site
 from schemadoc.cli import main
 from schemadoc.fetch import Fetcher, FetchError, clean_address, is_private, read_sitemap
 from schemadoc.report import page_html
+from schemadoc.robots import Robots
 from schemadoc.visible import find_prices
 
 
@@ -157,3 +159,52 @@ def test_command_line(tmp_path, capsys):
     assert "12 of 316 pages checked" in capsys.readouterr().out
     assert main(["check", "http://[bad"]) == 2
     assert main(["demo", "--out", "report.exe"]) == 2
+
+
+def test_robots_rule_full_of_stars_is_fast():
+    started = time.monotonic()
+    robots = Robots.parse("User-agent: *\nDisallow: /" + "*a" * 60 + "*b$", "SchemaDocBot")
+    assert robots.allowed("https://a.b/" + "a" * 3000)
+    assert time.monotonic() - started < 1
+    robots = Robots.parse("User-agent: *\nDisallow: /*.pdf$\nDisallow: /a*b*c", "SchemaDocBot")
+    assert not robots.allowed("https://a.b/x.pdf") and robots.allowed("https://a.b/x.pdf?a=1")
+    assert not robots.allowed("https://a.b/a1b2c3") and robots.allowed("https://a.b/a1c2b")
+
+
+def test_damaged_sitemaps_do_not_stop_the_check():
+    whole = gzip.compress(b"<urlset></urlset>" * 50)
+    assert read_sitemap(whole[:-12]) == ([], [])
+    assert read_sitemap(whole[:15] + b"\xff\xff\xff" + whole[18:]) == ([], [])
+
+    def answer(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="Sitemap: http://[bad\nSitemap: /relative.xml")
+        return httpx.Response(200 if request.url.path == "/" else 404, html="<h1>Home</h1>")
+
+    assert check_site("https://x.example", site(answer)).pages_checked == 1
+
+
+def test_id_written_as_a_list():
+    data = [{"@type": "Product", "@id": ["#p", "#q"], "name": "Lamp", "brand": {"@id": ["#b"]}},
+            {"@type": "Brand", "@id": "#b", "name": "Nordhem"}]
+    page = analyse_html("<h1>Lamp</h1><p>$5</p>" + '<script type="application/ld+json">'
+                        + json.dumps(data) + "</script>", "https://a.b/products/1")
+    assert "Product" in page.types
+    assert page.blocks[0].entities[0]["brand"]["name"] == "Nordhem"
+
+
+def test_stop_button_frees_the_next_check(monkeypatch):
+    def endless(url, fetcher, progress, **_):
+        while True:
+            progress("Checking", 1, 100)
+            time.sleep(0.02)
+
+    monkeypatch.setattr(web, "check_site", endless)
+    client = TestClient(web.app)
+    first, second = (client.post("/start", data={"url": u}, follow_redirects=False)
+                     .headers["location"] for u in ("a.example", "b.example"))
+    for job in (second, first):
+        assert "You stopped this check." in client.post(job + "/stop").text
+    assert web.RUNNING.acquire(timeout=5)
+    web.RUNNING.release()
+    assert client.get(job + "/status").json()["error"] == "You stopped this check."
